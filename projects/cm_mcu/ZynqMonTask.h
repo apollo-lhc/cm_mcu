@@ -40,14 +40,12 @@ struct zynqmon_data_t {
 extern struct zynqmon_data_t zynqmon_data[ZM_NUM_ENTRIES];
 
 void zm_fill_structs(void);
-void zm_set_firefly_temps(struct zynqmon_data_t data[], int start);
 void zm_set_gitversion(struct zynqmon_data_t data[], int start);
 void zm_set_uptime(struct zynqmon_data_t data[], int start);
 void zm_set_firefly_bits(struct zynqmon_data_t data[], int start);
 void zm_set_clkconfigversion(struct zynqmon_data_t data[], int start, int n);
 void zm_set_firefly_info(struct zynqmon_data_t data[], int start);
 void zm_set_adcmon(struct zynqmon_data_t data[], int start);
-void zm_set_psmon_legacy(struct zynqmon_data_t data[], int start);
 void zm_set_psmon(struct zynqmon_data_t data[], int start);
 void zm_set_clock(struct zynqmon_data_t data[], int start);
 void zm_set_fpga(struct zynqmon_data_t data[], int start);
@@ -78,7 +76,6 @@ enum zm_stack_task {
 };
 extern TaskHandle_t zm_stack_tasks[ZM_STACK_NTASKS];
 
-#if defined(REV2) || defined(REV3)
 void zm_set_diag_hdr(struct zynqmon_data_t data[], int start);
 void zm_set_diag_reset_cause(struct zynqmon_data_t data[], int start);
 void zm_set_diag_prev_assert_pc(struct zynqmon_data_t data[], int start);
@@ -89,7 +86,6 @@ void zm_set_diag_i2cs(struct zynqmon_data_t data[], int start);
 void zm_set_diag_lga80d_badt(struct zynqmon_data_t data[], int start);
 void zm_set_diag_pwr(struct zynqmon_data_t data[], int start);
 void zm_set_diag_stack(struct zynqmon_data_t data[], int start);
-#endif // REV2 or REV3
 
 #ifdef ZYNQMON_TEST_MODE
 void setZYNQMonTestData(uint8_t sensor, uint16_t value);

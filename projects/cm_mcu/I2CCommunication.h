@@ -42,7 +42,7 @@ tSMBusStatus apollo_pmbus_rw(tSMBus *smbus, volatile tSMBusStatus *smbus_status,
 // errors after a transfer, timeouts included
 uint16_t i2c_get_start_fail(uint8_t device);
 uint16_t i2c_get_error(uint8_t device);
-// return the I2C bus/device index (1-6) for an SMBus controller, or 0 if not found
+// return the I2C bus/device index (1-5) for an SMBus controller, or 0 if not found
 uint8_t smbus_get_device_index(tSMBus *smbus);
 // recover a stuck bus (SCL clocks + STOP) and reset its controller; caller holds
 // the bus mutex. Returns an i2c_recover_status (common/i2c_reg.h).

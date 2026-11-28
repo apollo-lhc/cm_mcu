@@ -149,9 +149,7 @@ void PowerSupplyTask(void *parameters)
   uint16_t supply_ok_mask = PS_OKS_GEN_MASK;
   uint16_t supply_ok_mask_L1 = 0U, supply_ok_mask_L2 = 0U, supply_ok_mask_L4 = 0U,
            supply_ok_mask_L5 = 0U;
-#if defined(REV2) || defined(REV3)
   uint16_t supply_ok_mask_L6 = 0U;
-#endif // REV2 or REV3
 
   bool f1_enable = isFPGAF1_PRESENT();
   bool f2_enable = isFPGAF2_PRESENT();
@@ -168,9 +166,7 @@ void PowerSupplyTask(void *parameters)
     supply_ok_mask_L2 = supply_ok_mask_L1 | PS_OKS_F1_MASK_L2;
     supply_ok_mask_L4 = supply_ok_mask_L2 | PS_OKS_F1_MASK_L4;
     supply_ok_mask_L5 = supply_ok_mask_L4 | PS_OKS_F1_MASK_L5;
-#if defined(REV2) || defined(REV3)
     supply_ok_mask_L6 = supply_ok_mask_L5;
-#endif // REV2 or REV3
   }
   if (f2_enable) {
     supply_ok_mask |= PS_OKS_F2_MASK;
@@ -178,9 +174,7 @@ void PowerSupplyTask(void *parameters)
     supply_ok_mask_L2 |= supply_ok_mask_L1 | PS_OKS_F2_MASK_L2;
     supply_ok_mask_L4 |= supply_ok_mask_L2 | PS_OKS_F2_MASK_L4;
     supply_ok_mask_L5 |= supply_ok_mask_L4 | PS_OKS_F2_MASK_L5;
-#if defined(REV2) || defined(REV3)
     supply_ok_mask_L6 |= supply_ok_mask_L5;
-#endif // REV2
   }
   // exceptions are stored in the internal EEPROM -- the IGNORE mask.
   ignore_mask = getPSFailMask();
@@ -200,9 +194,7 @@ void PowerSupplyTask(void *parameters)
     supply_ok_mask_L2 &= ~ignore_mask; // mask out the ignored bits.
     supply_ok_mask_L4 &= ~ignore_mask; // mask out the ignored bits.
     supply_ok_mask_L5 &= ~ignore_mask; // mask out the ignored bits.
-#if defined(REV2) || defined(REV3)
     supply_ok_mask_L6 &= ~ignore_mask; // mask out the ignored bits.
-#endif                                 // REV2
   }
 
   bool power_supply_alarm = false;
@@ -289,7 +281,6 @@ void PowerSupplyTask(void *parameters)
       }
       case POWER_CONFIG: {
         // run after power off, when powering back on
-#if defined(ECN001) || defined(REV2) || defined(REV3)
         bool config_ok = LGA80D_init();
         if (!config_ok) {
           log_error(LOG_PWRCTL, "LGA80D_init failed\r\n");
@@ -306,11 +297,6 @@ void PowerSupplyTask(void *parameters)
           errbuffer_put(EBUF_POWER_ON, 0);
           nextState = POWER_L1ON;
         }
-#else  // ECN001 or REV2 or REV3
-        turn_on_ps_at_prio(f2_enable, f1_enable, 1);
-        errbuffer_put(EBUF_POWER_ON, 0);
-        nextState = POWER_L1ON;
-#endif // ECN001 or REV2 or REV3
         break;
       }
       case POWER_ON: {
@@ -416,25 +402,7 @@ void PowerSupplyTask(void *parameters)
 
         break;
       }
-#ifdef REV1
-      case POWER_L5ON: {
-        if (((supply_bitset & supply_ok_mask_L5) != supply_ok_mask_L5) && !ignorefail) {
-          failed_mask = (~supply_bitset) & supply_ok_mask_L5;
-          printfail(failed_mask, supply_ok_mask_L5, supply_bitset);
-          supply_failure(failed_mask);
-
-          disable_ps();
-          power_supply_alarm = true;
-          nextState = POWER_FAILURE;
-        }
-        else {
-          blade_power_ok(true);
-          nextState = POWER_ON;
-        }
-
-        break;
-      }
-#elif defined(REV2) || defined(REV3)
+#if defined(REV2) || defined(REV3)
       case POWER_L5ON: {
         if (((supply_bitset & supply_ok_mask_L5) != supply_ok_mask_L5) && !ignorefail) {
           failed_mask = (~supply_bitset) & supply_ok_mask_L5;

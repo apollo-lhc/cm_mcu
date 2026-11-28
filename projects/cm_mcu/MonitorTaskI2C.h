@@ -58,7 +58,7 @@ struct MonitorTaskI2CArgs_t {
 #define DEVICE_14G   0x02
 #define DEVICE_25G4  0x04
 #define DEVICE_25G12 0x08
-#if defined(REV1) || defined(REV2)
+#if defined(REV2)
 #define DEVICE_SI5341 0x01
 #define DEVICE_SI5395 0x02
 #elif defined(REV3)

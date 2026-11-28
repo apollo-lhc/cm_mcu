@@ -15,9 +15,7 @@
 #include "common/printf.h"
 #include "InterruptHandlers.h"
 
-#if defined(REV1) || defined(REV2) || defined(REV3) // why is this here
 #define SLAVE_I2C_BASE I2C0_BASE
-#endif
 
 #define REG_MAP_SIZE 256
 extern volatile uint8_t slaveRegistersData[REG_MAP_SIZE];

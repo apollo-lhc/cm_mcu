@@ -6,8 +6,6 @@
 #include "FPGAUtils.h"
 #include "I2CCommunication.h"
 
-#if defined(REV2) || defined(REV3)
-
 #define FPGA_I2C_BUS      5
 #define FPGA_I2C_MUX_ADDR 0x70
 #define FPGA_I2C_DEV_ADDR 0x2b
@@ -44,5 +42,3 @@ int fpga_i2c_reg_w(int fpga, uint16_t reg, uint8_t nbytes, uint32_t data)
   int rc = apollo_i2c_ctl_w(FPGA_I2C_BUS, FPGA_I2C_MUX_ADDR, 1, 0); // always clear the mux
   return (r != 0) ? r : rc;
 }
-
-#endif // defined(REV2) || defined(REV3)

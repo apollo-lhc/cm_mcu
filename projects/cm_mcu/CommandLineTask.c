@@ -49,7 +49,6 @@ static const struct command_t commands[] = {
      "  clear -- clear alarm state\r\n",
      -1},
     {"bootloader", bl_ctl, "Call bootloader\r\n", 0},
-#if defined(REV2) || defined(REV3)
     {"clearclk", clearclk_ctl,
      "Reset clk sticky bits\r\n", 0},
     {"clk_freq_fpga", clk_freq_fpga_cmd, "read out special FPGA i2c regs\r\n", 2}, // need to call with which fpga you are checking
@@ -57,7 +56,6 @@ static const struct command_t commands[] = {
     {"clkname", clk_prog_name, "CLK chip program, id:0-4\r\n", 1},
     {"clkprog", init_load_clock_ctl, "args: <id> <reset>\r\nLoad clock chip program, id:0-4\r\n", 2},
     {"clkreset", clk_reset, "Reset clock chip, id:0-4\r\n", 1},
-#endif // REV2
     {"eeprom_info", eeprom_info, "Prints information about the EEPROM\r\n", 0},
     {"eeprom_read", eeprom_read,
      "args: <address>\r\nReads 4 bytes from EEPROM. Address should be a multiple of 4\r\n",
@@ -75,23 +73,19 @@ static const struct command_t commands[] = {
     {"errorlog_reset", errbuff_reset,
      "Resets the eeprom error logger\r\n", 0},
     {"first_mcu", set_mcu_id, "args: <board #> <revision #>\r\n Detect first-time setup of MCU and prompt loading internal EEPROM configuration\r\n", 4},
-#if defined(REV2) || defined(REV3)
     {"fpga_flash", fpga_flash, "args # (1|2):  Program FPGA 1(2) via a programmed flash\r\n",
      1},
-#endif // REV2
     {"fpga_reset", fpga_reset, "Reset F1 (f1) or F2 (f2) FPGA\r\n", 1},
     {"ff", ff_ctl,
      "args: (xmit|cdr on/off (0-23|all)) | regw reg# val (0-23|all) | regr reg# (0-23)\r\n"
      " Firefly controlling and monitoring commands\r\n",
      -1},
-#if defined(REV2) || defined(REV3)
     {
         "ff_reset",
         ff_reset,
         "Reset FF, args: 1 or 2 for F1 or F2\r\n",
         1,
     },
-#endif // REV2
     {
         "ff_status",
         ff_status,
@@ -116,7 +110,6 @@ static const struct command_t commands[] = {
         "Show FF CDR loss of lock alarms\r\n",
         0,
     },
-#if defined(REV2) || defined(REV3)
     {
         "ff_cdr_ena",
         ff_cdr_enable_status,
@@ -171,8 +164,6 @@ static const struct command_t commands[] = {
         "Show FF 3v3 mon\r\n",
         0,
     },
-#endif // REV2 || REV3
-#if defined(REV2) || defined(REV3)
     {
         "ff_tx_fault",
         ff_tx_fault_alarm,
@@ -197,7 +188,6 @@ static const struct command_t commands[] = {
         "Show FF VCC alarms\r\n",
         0,
     },
-#endif // REV2 || REV3
     {
         "ff_temp",
         ff_temp,
@@ -235,7 +225,6 @@ static const struct command_t commands[] = {
     {"i2c_reset_dcdc", i2c_reset_dcdc,
      "args: [<n>]\r\nClear LGA80D n.\r\n",
      -1},
-#if defined(REV2) || defined(REV3)
     {
         "jtag_sm",
         jtag_sm_ctl,
@@ -248,7 +237,6 @@ static const struct command_t commands[] = {
         "args: 0-4\r\n",
         1,
     },
-#endif // REV2
     {
         "log",
         log_ctl,
@@ -268,7 +256,7 @@ static const struct command_t commands[] = {
     {"psmon", psmon_ctl, "Show state of power supplies\r\n", 1},
     {"psreg", psmon_reg, "<which> <reg>. which: LGA80D (10*dev+page), reg: reg address in hex\r\n", 2},
     {"restart_mcu", restart_mcu, "Restart the microcontroller\r\n", 0},
-    {"semaphore", sem_ctl, "args: (none)|<i2cdev 1-6> <take|release>\r\nTake or release a semaphore\r\n", -1},
+    {"semaphore", sem_ctl, "args: (none)|<i2cdev 1-5> <take|release>\r\nTake or release a semaphore\r\n", -1},
     {"snapshot", snapshot,
      "args:# (0|1)\r\nDump snapshot register. #: which LGA80D (10*dev+page). 0|1 reset bool\r\n",
      2},
@@ -301,19 +289,15 @@ static const struct command_t commands[] = {
     {"taskstats",
      TaskStatsCommand,
      "Show state of each FreeRTOS task\r\n", 0},
-#if defined(REV2) || defined(REV3)
     {
         "time",
         time_ctl,
         "(set HH:MM:SS MM/DD/YYYY|<none)\r\nRTC set and display\r\n",
         -1,
     },
-#endif // REV2
     {"uptime", uptime, "Uptime in minutes\r\n", 0},
     {"version", ver_ctl, "MCU firmware version\r\n", 0},
-#if defined(REV2) || defined(REV3)
     {"v38", v38_ctl, "Control 3V8 supply. Args: on|off 1|2\r\n", 2},
-#endif // REV2
 #if 0
     {"watchdog", watchdog_ctl, "Display status of the watchdog task\r\n", 0},
 #endif
@@ -331,21 +315,10 @@ static const struct command_t commands[] = {
 
 };
 
-#ifdef REV1
-static void U4Print(const char *str)
-{
-  UARTPrint(UART4_BASE, str);
-}
-static void U1Print(const char *str)
-{
-  UARTPrint(UART1_BASE, str);
-}
-#elif defined(REV2) || defined(REV3) // REV 2 or 3
 static void U0Print(const char *str)
 {
   UARTPrint(UART0_BASE, str);
 }
-#endif
 
 struct microrl_user_data_t {
   uint32_t uart_base;
@@ -449,26 +422,16 @@ void vCommandLineTask(void *pvParameters)
       .uart_base = uart_base,
   };
 
-#ifdef REV1
-  void (*printer)(const char *) = U4Print;
-#elif defined(REV2) || defined(REV3) // Rev 2 or 3
   void (*printer)(const char *) = U0Print;
-#endif
 
   struct microrl_config rl_config = {
-      .print = printer, // default to front panel
+      .print = printer,
       // set callback for execute
       .execute = execute,
       .prompt_str = "% ",
       .prompt_length = 2,
       .userdata = &rl_userdata,
   };
-#ifdef REV1
-  // this is a hack
-  if (uart_base == UART1_BASE) {
-    rl_config.print = U1Print; // switch to Zynq
-  }
-#endif // REV1
   microrl_t rl;
   microrl_init(&rl, &rl_config);
   microrl_set_execute_callback(&rl, execute);

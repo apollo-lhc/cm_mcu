@@ -54,8 +54,6 @@ If MCU encountered an error, it responds with the following:
 #include "FreeRTOSConfig.h" // IWYU pragma: keep
 #include "ProgComTask.h"
 
-#if defined(REV2) || defined(REV3)
-
 #include "InterruptHandlers.h"
 #include "Tasks.h"
 #include "FireflyUtils.h"
@@ -651,9 +649,3 @@ void ProgComTask(void *pvParameters)
     CHECK_TASK_STACK_USAGE(args->stack_size);
   }
 }
-
-#else // REV1 -- there is no programmatic UART on Rev 1 hardware
-
-typedef int progcom_not_supported_on_rev1_t;
-
-#endif // REV2 || REV3

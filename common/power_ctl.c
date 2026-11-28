@@ -17,53 +17,7 @@
 #endif // USE_FREERTOS
 
 // clang-format off
-#if defined(REV1) 
-// ------------------------------------------
-//
-// REV 1 
-//
-// ------------------------------------------
-// if you update this you need to update N_PS_ENABLES
-const struct gpio_pin_t enables[] = {
-    {  CTRL_F1_VCCINT_PWR_EN, "CTRL_F1_VCCINT_PWR_EN", 1},
-    {  CTRL_F2_VCCINT_PWR_EN, "CTRL_F2_VCCINT_PWR_EN", 1},
-    {  CTRL_VCC_1V8_PWR_EN, "CTRL_VCC_1V8_PWR_EN", 2},
-    {  CTRL_VCC_3V3_PWR_EN, "CTRL_VCC_3V3_PWR_EN", 2},
-    {  CTRL_F2_MGTY1_VCCAUX_PWR_EN, "CTRL_F2_MGTY1_VCCAUX_PWR_EN", 3},
-    {  CTRL_F2_MGTY2_VCCAUX_PWR_EN, "CTRL_F2_MGTY2_VCCAUX_PWR_EN", 3},
-    {  CTRL_F1_MGTY_VCCAUX_PWR_EN, "CTRL_F1_MGTY_VCCAUX_PWR_EN", 3},
-    {  CTRL_F1_MGTH_VCCAUX_PWR_EN, "CTRL_F1_MGTH_VCCAUX_PWR_EN", 3},
-    {  CTRL_F2_MGTY1_AVCC_PWR_EN, "CTRL_F2_MGTY1_AVCC_PWR_EN", 4},
-    {  CTRL_F2_MGTY2_AVCC_PWR_EN, "CTRL_F2_MGTY2_AVCC_PWR_EN", 4},
-    {  CTRL_F1_MGTY_AVCC_PWR_EN, "CTRL_F1_MGTY_AVCC_PWR_EN", 4},
-    {  CTRL_F1_MGTH_AVCC_PWR_EN, "CTRL_F1_MGTH_AVCC_PWR_EN", 4},  
-    {  CTRL_F1_MGTY_AVTT_PWR_EN, "CTRL_F1_MGTY_AVTT_PWR_EN",  5},
-    {  CTRL_F1_MGTH_AVTT_PWR_EN, "CTRL_F1_MGTH_AVTT_PWR_EN", 5},
-    {  CTRL_F2_MGTY1_AVTT_PWR_EN, "CTRL_F2_MGTY1_AVTT_PWR_EN", 5},
-    {  CTRL_F2_MGTY2_AVTT_PWR_EN, "CTRL_F2_MGTY2_AVTT_PWR_EN", 5}
-};
-
-//if you update this you need to update N_PS_OKS too
-// Notice that the VCCAUX is not included here; the
-// TPS5218 supply does not have any such output
-const
-struct gpio_pin_t oks[] = {
-    { F1_VCCINT_PG_A, "F1_VCCINT_PG_A", 1},
-    { F1_VCCINT_PG_B, "F1_VCCINT_PG_B", 1},
-    { F2_VCCINT_PG_A, "F2_VCCINT_PG_A", 1},
-    { F2_VCCINT_PG_B, "F2_VCCINT_PG_B", 1},
-    { VCC_1V8_PG, "VCC_1V8_PG",   2},
-    { VCC_3V3_PG, "VCC_3V3_PG",  2},
-    { F2_MGTY1_AVCC_OK, "F2_MGTY1_AVCC_OK", 4},
-    { F2_MGTY2_AVCC_OK, "F2_MGTY2_AVCC_OK", 4},
-    { F1_MGTY_AVCC_OK,  "F1_MGTY_AVCC_OK", 4},
-    { F1_MGTH_AVCC_OK, "F1_MGTH_AVCC_OK", 4},
-    { F1_MGTY_AVTT_OK, "F1_MGTY_AVTT_OK", 5},
-    { F1_MGTH_AVTT_OK,  "F1_MGTH_AVTT_OK", 5},
-    { F2_MGTY1_AVTT_OK, "F2_MGTY1_AVTT_OK", 5},
-    { F2_MGTY2_AVTT_OK, "F2_MGTY2_AVTT_OK", 5}
-};
-#elif defined(REV2) || defined(REV3) // REV2 or 3
+#if defined(REV2) || defined(REV3) // REV2 or 3
 // ------------------------------------------
 //
 // REV 2 and REV3
@@ -151,13 +105,6 @@ bool disable_ps(void)
   for (int o = 0; o < N_PS_OKS; ++o)
     if (states[o] != PWR_DISABLED)
       states[o] = PWR_OFF;
-      // this long delay (probably too long) allows all I2C tasks
-      // to finish their activity. For Rev2 of the CM (when the I2C
-      // pullups are from management power) this delay can be reduced or
-      // removed.
-#ifdef REV1
-  vTaskDelay(pdMS_TO_TICKS(500));
-#endif // REV1
 
   // disable in reverse order
   for (int prio = PS_NUM_PRIORITIES; prio > 0; --prio) {

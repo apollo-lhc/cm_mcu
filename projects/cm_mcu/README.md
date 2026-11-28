@@ -1,6 +1,6 @@
 # Main project for the Apollo CM microcontroller.
 
-This project has the source code for the firmware that runs on the microcontroller to provide low-level control of the power supplies, low-level monitoring of temperatures, voltages and currents, monitoring information that is provided the to the Apollo Service Module and to the IPMC via an I2C worker, an error logger to allow basic debugging after-the-fact, and a  UART-based command line interface (CLI), available either from the front panel or from the service module.
+This project has the source code for the firmware that runs on the microcontroller to provide low-level control of the power supplies, low-level monitoring of temperatures, voltages and currents, monitoring information that is provided the to the Apollo Service Module and to the IPMC via an I2C worker, an error logger to allow basic debugging after-the-fact, and a  UART-based command line interface (CLI), available from the service module.
 
 Example of the CLI (this is from version 0.28.):
 
@@ -64,7 +64,7 @@ The vector table is defined in `startup_gcc.c`. Interrupt handlers are either in
 | *Task Source code* | *Short description* | 
 | --- | --- | 
 | ADCMonitorTask.c | Reads out TM4C's built-in ADC to monitor board voltages. Uses TM4C built-in ADCs. |
-| CommandLineTask.c | CLI interface. Instantiated twice (front panel and SM). Uses a hardware UART. |
+| CommandLineTask.c | CLI interface to the SM. Uses a hardware UART. |
 | EEPromTask.c | Gatekeeper task to control access to the built-in eeprom. | 
 | FireFlyTask.c | Collects monitoring information from SamTec Firefly devices, to be acted on by the alarm task. Acts as an I2C controller. Uses hardware I2C device. | 
 | GenericAlarmTask.c | Generic alarm task, with call-backs for how to react. |
@@ -73,8 +73,8 @@ The vector table is defined in `startup_gcc.c`. Interrupt handlers are either in
 | LedTask.c  | Gatekeeper task for GPIO control of external LEDs. |
 | MonitorTask.c | Task to collect monitoring information, to be acted on by alarm task. Acts as an I2C controller. Instantiated twice, this task reads out data from the LGA80D power supplies or the FPGAs. Uses hardware I2C device. | 
 | PowerSupplyTask.c | Turns non-management power on and off on the board in proper order. Uses GPIOs. |
-| ProgComTask.c | Programmatic (non-CLI) command interface for the Zynq, on UART7. REV2/REV3 only. See below. |
-| ZynqMonTask.c | Sends monitoring data to the Zynq SoC on the Apollo SM. Acts as a soft UART, with only the Tx function implemented. Uses a hardware timer and GPIOs.|  
+| ProgComTask.c | Programmatic (non-CLI) command interface for the Zynq, on UART7. See below. |
+| ZynqMonTask.c | Sends monitoring data to the Zynq SoC on the Apollo SM. Only the Tx function is implemented. Uses hardware UART4.|  
 
 ## ZynqMon diagnostics block
 
@@ -145,8 +145,7 @@ led init | idle | load | normal | warn | alarm | psfault | fwfault | white
 ## Programmatic command interface (`ProgComTask`, UART7)
 
 `ProgComTask.c` implements a machine-readable command interface for the Zynq, distinct from the
-CLI. It runs on **UART7** (`ZC_UART`, 115200 8N1), REV2/REV3 only — REV1 has no such UART and the
-whole translation unit compiles away. Protocol per [issue #210](https://github.com/apollo-lhc/cm_mcu/issues/210).
+CLI. It runs on **UART7** (`ZC_UART`, 115200 8N1). Protocol per [issue #210](https://github.com/apollo-lhc/cm_mcu/issues/210).
 
 The remote host sends one command per line; the MCU replies with exactly one line.
 
@@ -247,7 +246,7 @@ implemented; they would extend the grammar with a new verb.
 
 ## I2C/SMBus transactions (interrupt/notification based)
 
-The driver was converted from polling to interrupt-driven completion. Each I2C master bus (1–6) has:
+The driver was converted from polling to interrupt-driven completion. Each I2C master bus (1–5) has:
 
 - a global `tSMBus g_sMasterN` struct and a `volatile tSMBusStatus eStatusN` (both in `InterruptHandlers.c`);
 - an entry in the `pSMBus[10]` / `eStatus[10]` lookup arrays, indexed by bus number (0 and 7–9 are NULL);
@@ -284,7 +283,7 @@ full investigation history are in [`i2c_lockup_notes.md`](../../i2c_lockup_notes
 
 ## I2C bus access and semaphores
 
-Each I2C master bus (1–6) is protected by its own FreeRTOS mutex (`i2c1_sem` … `i2c6_sem`, see
+Each I2C master bus (1–5) is protected by its own FreeRTOS mutex (`i2c1_sem` … `i2c5_sem`, see
 `Semaphore.c`). Any task that issues a transaction sequence on a bus must hold that bus's mutex for
 the duration. The monitor tasks, the `clocksynth`/`FireflyUtils` helpers, and the `commands/`
 handlers (`FireflyCommands`, `ClockCommands`, `PowerCommands`) all acquire the correct per-bus mutex.
@@ -467,10 +466,10 @@ alm resettemp [ff|fpga|dcdc|tm4c|all]      # reset to compile-time defaults
 
 - **TM4C**: on-chip ADC (always valid).
 - **DCDC**: max over `dcdc_args.pm_values` (I2C/PMBus; monitored on management power, `requirePower=false`).
-- **FPGA**: max over `fpga_args.pm_values` (I2C) **and**, on REV2/REV3, the MCU-ADC FPGA diode temps
+- **FPGA**: max over `fpga_args.pm_values` (I2C) **and** the MCU-ADC FPGA diode temps
   (`ADC_INFO_F1_TEMP_ENTRY`/`F2_TEMP_ENTRY`, ADC CH18/19). The ADC diodes are power-independent and read
-  sanely even when the FPGA is unpowered (bench-verified), so REV2/3 evaluates the FPGA alarm regardless
-  of power state. REV1 (no FPGA diodes) skips the FPGA/FF checks when power is off.
+  sanely even when the FPGA is unpowered (bench-verified), so the FPGA alarm is evaluated regardless
+  of power state.
 - **Firefly**: max `getFFtemp()` (whole °C, `uint16_t`), gated by `isFFStale()`; checked only when powered.
 
 **Stale-value invalidation (fix for the alarm re-triggering after a power cycle):** when a
@@ -478,9 +477,8 @@ alm resettemp [ff|fpga|dcdc|tm4c|all]      # reset to compile-time defaults
 `-999.f` sentinel and backdates `updateTick` 60 s into the past. Both are needed: `-999` is ignored by
 numeric consumers (the `TempStatus` max-loops seed at `-99`, so `-999` never wins), while the stale
 `updateTick` makes `checkStale()`-based consumers (e.g. the `fpga` CLI command) flag the data as stale
-instead of presenting the sentinel as a reading. (`I2CSlaveTask` no longer reads FPGA `pm_values`: on
-REV2/REV3 it reports the FPGA temperatures from the MCU-ADC diode channels, and on REV1 it returns
-`0xFF`.) `-999.f` is the codebase-wide "no/stale
+instead of presenting the sentinel as a reading. (`I2CSlaveTask` no longer reads FPGA `pm_values`: it
+reports the FPGA temperatures from the MCU-ADC diode channels.) `-999.f` is the codebase-wide "no/stale
 data" sentinel for `pm_values` (also the boot-time init in `cm_mcu.c`).
 
 ## Building FreeRTOS

@@ -69,32 +69,7 @@ struct ADC_Info_t {
 // We also read out the internal temperature sensor, which has a special
 // channel sensor.
 // clang-format off
-#ifdef REV1
-static
-struct ADC_Info_t ADCs[] = {
-    {ADC_CTL_CH12, "VCC_12V", 6.f, 0.f, 12.f},
-    {ADC_CTL_CH13, "VCC_2V5", 2.f, 0.f, 2.5f},
-    {ADC_CTL_CH14, "VCC_M3V3", 2.f, 0.f, 3.3f},
-    {ADC_CTL_CH16, "VCC_3V3", 2.f, 0.f, 3.3f},
-    {ADC_CTL_CH7,  "VCC_1V8", 1.f, 0.f, 1.8f},
-    {ADC_CTL_CH15, "VCC_M1V8", 1.f, 0.f, 1.8f},
-    {ADC_CTL_CH3,  "F2_VCCINT", 1.f, 0.f, 0.85f},
-    {ADC_CTL_CH8,  "F1_VCCINT", 1.f, 0.f, 0.85f},
-    {ADC_CTL_CH0,  "F2_MGTY1_AVTT", 1.f, 0.f, 1.2f},
-    {ADC_CTL_CH19, "F2_MGTY2_AVTT", 1.f, 0.f, 1.2f},
-    {ADC_CTL_CH11, "F1_MGTH_AVTT", 1.f, 0.f, 1.2f},
-    {ADC_CTL_CH4,  "F1_MGTY_AVTT", 1.f, 0.f, 1.2f},
-    {ADC_CTL_CH2,  "F2_MGTY1_VCCAUX", 1.f, 0.f, 1.8f},
-    {ADC_CTL_CH17, "F2_MGTY2_VCCAUX", 1.f, 0.f, 1.8f},
-    {ADC_CTL_CH6,  "F1_MGTY_VCCAUX", 1.f, 0.f, 1.8f},
-    {ADC_CTL_CH9,  "F1_MGTH_VCCAUX", 1.f, 0.f, 1.8f},
-    {ADC_CTL_CH1,  "F2_MGTY1_AVCC", 1.f, 0.f, 0.90f},
-    {ADC_CTL_CH18, "F2_MGTY2_AVCC", 1.f, 0.f, 0.90f},
-    {ADC_CTL_CH5,  "F1_MGTY_AVCC", 1.f, 0.f, 0.90f},
-    {ADC_CTL_CH10, "F1_MGTH_AVCC", 1.f, 0.f, 0.90f},
-    {ADC_CTL_TS,   "TM4C_TEMP", 1.f, 0.f, 0.f}, // this one is special, temp in C
-};
-#elif defined(REV2) || defined(REV3)
+#if defined(REV2) || defined(REV3)
 // -------------------------------------------------
 //
 // REV 2

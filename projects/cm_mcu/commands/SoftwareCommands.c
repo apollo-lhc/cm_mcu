@@ -355,7 +355,7 @@ BaseType_t sem_ctl(int argc, char **argv, char *m)
     int number = atoi(argv[1]);
     SemaphoreHandle_t s = getSemaphore(number);
     if (s == NULL) {
-      snprintf(m, SCRATCH_SIZE, "%s: value must be between 1-6 (got %s)\r\n", argv[0], argv[1]);
+      snprintf(m, SCRATCH_SIZE, "%s: value must be between 1-5 (got %s)\r\n", argv[0], argv[1]);
       return pdFALSE;
     }
     // options are

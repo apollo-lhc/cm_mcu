@@ -118,10 +118,9 @@ apollo_cm_mcu/
 │   ├── smbus_helper.c/h         # SMBus error strings, NACK classification
 │   ├── smbus_units.c/h          # LINEAR11 / LINEAR16 decoding
 │   ├── power_ctl.c/h            # Power supply enable/status GPIO control
-│   ├── softuart.c/h             # Soft UART used by ZynqMonTask
+│   ├── softuart.c/h             # TI Soft UART driver; not linked (was REV1 ZynqMon)
 │   ├── i2c_reg.c/h              # Register-level I2C helpers
 │   ├── pinsel.c/h, pinout.h     # Pin selection helpers
-│   ├── pinout_rev1.c            # TI PinMux-generated pin configuration, REV1
 │   ├── pinout_rev2.c            # TI PinMux-generated pin configuration, REV2/REV3
 │   └── gpio_pins_rev*.def       # X-macro GPIO pin tables per revision
 ├── inc/                         # TI Tivaware driver library headers

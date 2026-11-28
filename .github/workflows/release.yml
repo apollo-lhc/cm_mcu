@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        revision: ["REV1", "REV2", "REV3"]
+        revision: ["REV2", "REV3"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -42,10 +42,6 @@ jobs:
             fi
           fi
           make clean ${{ matrix.revision }}=1
-          make -k NO_ECN001=1 ${{ matrix.revision }}=1
-          cp projects/cm_mcu/gcc/cm_mcu.bin cm_mcu_noecn001_${rev_lower}.bin
-          cp projects/cm_mcu/gcc/cm_mcu.axf cm_mcu_noecn001_${rev_lower}.axf
-          make clean ${{ matrix.revision }}=1
           make -k ${{ matrix.revision }}=1
           dirname="cm_mcu_${tag_name}_${rev_lower}"
           mkdir -p ${dirname}
@@ -53,10 +49,8 @@ jobs:
           cp projects/cm_mcu/gcc/cm_mcu.axf ${dirname}/cm_mcu_${rev_lower}.axf
           cp projects/boot_loader/gcc/bl_main.bin ${dirname}/bl_main_${rev_lower}.bin
           cp projects/boot_loader/gcc/bl_main.axf ${dirname}/bl_main_${rev_lower}.axf
-          if [[ "${{ matrix.revision }}" != "REV1" ]]; then
-            cp projects/prod_test/gcc/prod_test.bin ${dirname}/prod_test_${rev_lower}.bin
-            cp projects/prod_test/gcc/prod_test.axf ${dirname}/prod_test_${rev_lower}.axf
-          fi
+          cp projects/prod_test/gcc/prod_test.bin ${dirname}/prod_test_${rev_lower}.bin
+          cp projects/prod_test/gcc/prod_test.axf ${dirname}/prod_test_${rev_lower}.axf
           make ${{ matrix.revision }}=1 release
           mv PL_MEM_CM_${rev_lower}.xml ${dirname}
           mv CornellCM_MCU.tar.gz ${dirname}

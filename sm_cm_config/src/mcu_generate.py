@@ -52,15 +52,15 @@ with open(args.output, 'w', encoding="ascii") as fout:
     # include the header file we will write later
     print(f"#include \"{header_fname}\"", file=fout)
 
-    # first set the #ifdef for REV1
-    print(r"#ifdef REV1", file=fout)
+    # first set the #ifdef for REV2
+    print(r"#ifdef REV2", file=fout)
     for idx, fname in enumerate(args.input_files):
         if args.verbose:
             print(f"Processing file {fname}")
         with open(fname, encoding="ascii") as f:
             data = yaml.load(f, Loader=yaml.FullLoader)
         if idx != 0:
-            ver = idx + 1
+            ver = idx + 2
             print(f"#elif defined(REV{ver}) // REV{ver}", file=fout)
         print("void zm_fill_structs(void) \n{", file=fout)
 
@@ -117,10 +117,10 @@ with open(args.output, 'w', encoding="ascii") as fout:
         print("}", file=fout)
         ZMON_VALID_ENTRIES.append(size)
     # end of loop over input files
-    print(r"#else // REV1", file=fout)
+    print(r"#else // REV2", file=fout)
     # error if no revision is defined
     print(r"#error No revision defined", file=fout)
-    print(r"#endif // REV1", file=fout)
+    print(r"#endif // REV2", file=fout)
 
 # reformat the c file using clang-format
 # -style=file:$HOME/src/apollo_cm_mcu/.clang-format
@@ -136,8 +136,8 @@ except FileNotFoundError as e:
         print(f"clang-format not found: {e}")
 
 # open output header file for writing.
-# first check that ZM_VALID_ENTRIES has exactly three entries
-if len(ZMON_VALID_ENTRIES) != 3:
+# first check that ZM_VALID_ENTRIES has exactly two entries
+if len(ZMON_VALID_ENTRIES) != 2:
     print(f"ERROR: ZM_VALID_ENTRIES has the wrong number of entries: {len(ZMON_VALID_ENTRIES)}")
     print(ZMON_VALID_ENTRIES)
     sys.exit(1)
@@ -150,11 +150,9 @@ with open(header_fname, encoding="ascii", mode='w') as fheader:
     print(r"//", file=fheader)
     print("#ifndef ZYNQMON_ADDRESSES_H", file=fheader)
     print("#define ZYNQMON_ADDRESSES_H", file=fheader)
-    print("#ifdef REV1", file=fheader)
+    print("#ifdef REV2", file=fheader)
     print(f"#define ZMON_VALID_ENTRIES {ZMON_VALID_ENTRIES[0]}", file=fheader)
-    print("#elif defined(REV2) ", file=fheader)
-    print(f"#define ZMON_VALID_ENTRIES {ZMON_VALID_ENTRIES[1]}", file=fheader)
     print("#elif defined(REV3) ", file=fheader)
-    print(f"#define ZMON_VALID_ENTRIES {ZMON_VALID_ENTRIES[2]}", file=fheader)
-    print("#endif // REV1", file=fheader)
+    print(f"#define ZMON_VALID_ENTRIES {ZMON_VALID_ENTRIES[1]}", file=fheader)
+    print("#endif // REV2", file=fheader)
     print("#endif // ZYNQMON_ADDRESSES_H", file=fheader)

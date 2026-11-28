@@ -20,8 +20,7 @@
 #include "inc/hw_hibernate.h"
 #include "inc/hw_types.h"
 
-// Page 0x01's per-supply state array assumes REV2/REV3's supply count; this
-// module isn't built for REV1 (no ProgCom UART support there).
+// Page 0x01's per-supply state array assumes REV2/REV3's supply count.
 static_assert(N_PS_OKS == 12, "MC page 0x01 wire width assumes N_PS_OKS == 12");
 
 // Cached full-width reset cause, set once from InitTask.c before the

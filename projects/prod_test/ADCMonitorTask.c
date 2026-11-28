@@ -124,7 +124,6 @@ float getADCtargetValue(const int i)
   return ADCs[i].target_value;
 }
 
-#if defined(REV2) || defined(REV3)
 int check_ps_at_prio(int prio, bool f2_enable, bool f1_enable, float *delta)
 {
   // in the special case where neither f1 or f2 are enabled (no FPGAs),
@@ -149,7 +148,6 @@ int check_ps_at_prio(int prio, bool f2_enable, bool f1_enable, float *delta)
 
   return retval;
 }
-#endif // REV2 or 3
 
 // there is a lot of copy-paste in the following functions,
 // but it makes it very clear what's going on here.

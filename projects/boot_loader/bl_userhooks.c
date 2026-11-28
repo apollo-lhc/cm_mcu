@@ -33,14 +33,6 @@
 
 #define LONG_DELAY 2500000
 
-#ifdef REV1
-#define RED_LED_BASE   GPIO_PORTP_BASE
-#define RED_LED_PIN    GPIO_PIN_0
-#define BLUE_LED_BASE  GPIO_PORTJ_BASE
-#define BLUE_LED_PIN   GPIO_PIN_0
-#define GREEN_LED_BASE GPIO_PORTJ_BASE
-#define GREEN_LED_PIN  GPIO_PIN_1
-#elif defined(REV2) || defined(REV3)
 #define LED_BASE       GPIO_PORTP_BASE
 #define RED_LED_BASE   LED_BASE
 #define GREEN_LED_BASE LED_BASE
@@ -48,7 +40,6 @@
 #define RED_LED_PIN    GPIO_PIN_3
 #define GREEN_LED_PIN  GPIO_PIN_4
 #define BLUE_LED_PIN   GPIO_PIN_5
-#endif
 
 //*****************************************************************************
 //
@@ -88,28 +79,6 @@ void toggleLed(enum color rgb)
 #ifdef BL_HW_INIT_FN_HOOK
 void bl_user_init_hw_fn(void)
 {
-#ifdef REV1
-  // LEDs
-  //
-  MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOP);
-  MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOJ);
-
-  // Configure the GPIO Pin Mux for PJ0
-  // for GPIO_PJ0
-  //
-  MAP_GPIOPinTypeGPIOOutput(GPIO_PORTJ_BASE, GPIO_PIN_0);
-
-  //
-  // Configure the GPIO Pin Mux for PJ1
-  // for GPIO_PJ1
-  //
-  MAP_GPIOPinTypeGPIOOutput(GPIO_PORTJ_BASE, GPIO_PIN_1);
-  // Red LED
-  // Configure the GPIO Pin Mux for PP0
-  // for GPIO_PP0
-  //
-  MAP_GPIOPinTypeGPIOOutput(GPIO_PORTP_BASE, GPIO_PIN_0);
-#elif defined(REV2) || defined(REV3)
   // LEDs
   //
   MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOP);
@@ -129,7 +98,6 @@ void bl_user_init_hw_fn(void)
   // for GPIO_PP5
   //
   MAP_GPIOPinTypeGPIOOutput(GPIO_PORTP_BASE, GPIO_PIN_5);
-#endif // LEDs for Rev1
 
   // CLOCK
   // Run from the PLL, internal oscillator, at the defined clock speed
@@ -141,62 +109,7 @@ void bl_user_init_hw_fn(void)
 
   // UART
   // Turn on the UART peripheral
-#if UARTx_BASE == UART4_BASE
-  ROM_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOA);
-
-  //
-  // Configure the GPIO Pin Mux for PA2
-  // for U4RX
-  //
-  ROM_GPIOPinConfigure(GPIO_PA2_U4RX);
-  ROM_GPIOPinTypeUART(GPIO_PORTA_BASE, GPIO_PIN_2);
-
-  //
-  // Configure the GPIO Pin Mux for PA3
-  // for U4TX
-  //
-  MAP_GPIOPinConfigure(GPIO_PA3_U4TX);
-  MAP_GPIOPinTypeUART(GPIO_PORTA_BASE, GPIO_PIN_3);
-  MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_UART4);
-  // while ( ! ROM_SysCtlPeripheralReady(SYSCTL_PERIPH_UART4));
-
-  //
-  // Configure the UART for 115,200, 8-N-1 operation.
-  //
-  MAP_UARTConfigSetExpClk(UART4_BASE, ui32SysClock, 115200,
-                          (UART_CONFIG_WLEN_8 | UART_CONFIG_STOP_ONE |
-                           UART_CONFIG_PAR_NONE));
-
-  ROM_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOA);
-
-#elif UARTx_BASE == UART1_BASE
-  ROM_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOB);
-
-  //
-  // Configure the GPIO Pin Mux for PB0
-  // for U1RX
-  //
-  MAP_GPIOPinConfigure(GPIO_PB0_U1RX);
-  MAP_GPIOPinTypeUART(GPIO_PORTB_BASE, GPIO_PIN_0);
-  //
-  // Configure the GPIO Pin Mux for PB1
-  // for U1TX
-  //
-  MAP_GPIOPinConfigure(GPIO_PB1_U1TX);
-  MAP_GPIOPinTypeUART(GPIO_PORTB_BASE, GPIO_PIN_1);
-
-  // Turn on the UART peripheral
-  MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_UART1);
-  while (!ROM_SysCtlPeripheralReady(SYSCTL_PERIPH_UART1))
-    ;
-
-  //
-  // Configure the UART for 115,200, 8-N-1 operation.
-  //
-  MAP_UARTConfigSetExpClk(UART1_BASE, ui32SysClock, 115200,
-                          (UART_CONFIG_WLEN_8 | UART_CONFIG_STOP_ONE |
-                           UART_CONFIG_PAR_NONE));
-#elif UARTx_BASE == UART0_BASE
+#if UARTx_BASE == UART0_BASE
   ROM_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOA);
   //
   // Configure the GPIO Pin Mux for PA0

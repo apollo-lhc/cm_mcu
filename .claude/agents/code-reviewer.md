@@ -49,7 +49,7 @@ Read enough surrounding context to judge each hunk — a diff line is not review
 - Uninitialized EEPROM reads as `0xFFFFFFFF` — config loaders must check the sentinel and fall back to a compile-time default.
 
 **5. Hardware-revision and build correctness**
-- `REV1`/`REV2`/`REV3` conditionals: does the change compile and behave for *all three*? Flag anything guarded for only one.
+- `REV2`/`REV3` conditionals: does the change compile and behave for *both*? Flag anything guarded for only one.
 - New files added to the right `Makefile`. New CLI subcommands reflected in the help string in `CommandLineTask.c`.
 - `cm_mcu` handlers return `pdFALSE`/`pdTRUE`; `prod_test` handlers return `cli_status_t`. Don't mix them.
 

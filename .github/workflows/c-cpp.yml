@@ -24,24 +24,16 @@ jobs:
       uses: carlosperate/arm-none-eabi-gcc-action@v1.13.0
       with:
         release: '13.2.Rel1' # The arm-none-eabi-gcc release to use.
-    - name: make with GCC, debug build, Rev1
-      run: |
-        make -k DEBUG=1 REV1=1
     - name: make with GCC, debug build, Rev2
       run: |
-        make REV1=1 clean
         make -k DEBUG=1 REV2=1
     - name: make with GCC, debug build, Rev3
       run: |
         make REV2=1 clean
         make -k DEBUG=1 REV3=1
-    - name: make with GCC, Rev1
-      run: |
-        make REV1=1 clean
-        make -k REV1=1 
     - name: make with GCC, Rev 2
       run: |
-        make REV1=1 clean
+        make REV3=1 clean
         make -k REV2=1 
     - name: make with GCC, Rev 3
       run: |
@@ -71,14 +63,9 @@ jobs:
         release: '13.2.Rel1' # The arm-none-eabi-gcc release to use.
         # Directory to unpack GCC to. Defaults to a temporary directory.
 
-    - name: make with CLANG, Rev 1
-      run: |
-         export PATH=${PATH}:$HOME/work/_temp/arm-none-eabi/bin:
-         make -k COMPILER=clang REV1=1
     - name: make with CLANG, Rev 2
       run: |
          export PATH=${PATH}:$HOME/work/_temp/arm-none-eabi/bin:
-         make -k COMPILER=clang REV1=1 clean
          make -k COMPILER=clang REV2=1
     - name: make with CLANG, Rev 3
       run: |

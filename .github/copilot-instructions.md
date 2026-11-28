@@ -3,12 +3,12 @@
 - **Purpose & Platform**: Firmware for Apollo command-module MCU (TM4C1290NCPDT) using TivaWare driverlib (ROM) plus FreeRTOS (submodule). Main entry is `projects/cm_mcu/cm_mcu.c`; reset/vector in `startup_gcc.c`; interrupts also in `InterruptHandlers.c`.
 - **Task Model**: FreeRTOS tasks live in `projects/cm_mcu/*Task.c`. Pattern: short init, then `for(;;){...; vTaskDelayUntil(...); }`. Add new periodic work by following this style and keep periods explicit.
 - **CLI & Commands**: UART CLI commands sit under `projects/cm_mcu/commands/` (e.g., `BoardCommands.c`, `SensorControl.c`). Add commands there; register with the CLI tables alongside existing examples.
-- **Board Revisions**: Exactly one of `REV1`, `REV2`, `REV3` must be set. If none provided, top-level make exports `REV3=1`. Revision drives pin maps (`pinout_rev*.c`) and build flags.
-- **Build Basics**: Use `make -j DEBUG=1 REVx=1` for debug (adds symbols, disables `-Werror`), `make -j REVx=1` for release (`-Werror`). Do not mix debug/non-debug outputs; run `make clean` when switching. Example: ``make -j `nproc` DEBUG=1 REV1=1``.
+- **Board Revisions**: Exactly one of `REV2`, `REV3` must be set (REV1 support was removed). If none provided, top-level make exports `REV3=1`. Revision drives pin maps (`pinout_rev*.c`) and build flags.
+- **Build Basics**: Use `make -j DEBUG=1 REVx=1` for debug (adds symbols, disables `-Werror`), `make -j REVx=1` for release (`-Werror`). Do not mix debug/non-debug outputs; run `make clean` when switching. Example: ``make -j `nproc` DEBUG=1 REV3=1``.
 - **Compilers**: GCC arm-none-eabi 13.2.Rel1 is the reference toolchain. `COMPILER=clang` works for syntax/static-analysis builds; some FreeRTOS warnings are silenced via flags.
-- **CI Expectations**: GH Actions builds all three revisions with GCC (debug and release) and with Clang. Clang-format lint runs on changed `.c/.h`; keep code passing `clang-format` (style in repo). PRs should tolerate `-Werror` in non-debug builds.
+- **CI Expectations**: GH Actions builds REV2 and REV3 with GCC (debug and release) and with Clang. Clang-format lint runs on changed `.c/.h`; keep code passing `clang-format` (style in repo). PRs should tolerate `-Werror` in non-debug builds.
 - **Formatting**: Local helpers: `make format` (lint diff vs `master`), `make format-apply` to write changes. CI `clang-format` uses version 17; match it locally to avoid diffs.
-- **Full Matrix Smoke**: `./build_all.sh` mirrors CI: cleans between builds, runs GCC+Clang across REV1/2/3, then `make format`. Use before PRs.
+- **Full Matrix Smoke**: `./build_all.sh` mirrors CI: cleans between builds, runs GCC+Clang across REV2/3, then `make format`. Use before PRs.
 - **Generated Sources**: Address-table sources are generated from YAML in `sm_cm_config/data`. Targets: `ZynqMon_addresses.c/.h` (from `PL_MEM_CM_rev*.yml`) and `MonI2C_addresses.c` (from `MON_I2C*.yml`) via Python scripts in `sm_cm_config/src`. `make` regenerates automatically; commit the outputs when YAML changes.
 - **Releases**: `make release` in `projects/cm_mcu` runs XML generation for Zynq address tables and packages via `make_release_xml_tgz.sh` at repo root.
 - **Submodules**: Run `git submodule update --init --recursive` before first build; `make` also checks and initializes if needed.

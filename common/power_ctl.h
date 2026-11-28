@@ -58,40 +58,6 @@ enum ps_state getPSStatus(int i);
 void setPSStatus(int i, enum ps_state theState);
 #define PS_NUM_PRIORITIES 6
 
-#ifdef REV1
-// -----------------------------------------------------
-//
-// Rev 1
-//
-// -----------------------------------------------------
-// Number of enable and power good/OK pins
-#define N_PS_ENABLES 16
-#define N_PS_OKS     14
-// Masks for the ENABLE bits and the OK/PG (power good)
-// bits, for the pins defined in the enables[]
-// and oks[] arrays.
-#define PS_OKS_MASK     ((1U << N_PS_OKS) - 1)
-#define PS_OKS_F1_MASK  0x0F03U
-#define PS_OKS_F2_MASK  0x30CCU
-#define PS_OKS_GEN_MASK 0x0030U
-#define PS_ENS_MASK     ((1U << N_PS_ENABLES) - 1)
-#define PS_ENS_GEN_MASK 0x000CU
-#define PS_ENS_F2_MASK  0xC332U
-#define PS_ENS_F1_MASK  0x3CC1U
-
-// OK masks for various stages of the turn-on.
-// these are indices into the oks[] array
-// L1-L5, note NO L3!!! no PG on the L3 supplies
-#define PS_OKS_F1_MASK_L1 0x0003U
-#define PS_OKS_F1_MASK_L2 0x0030U // these two pins are common to VU and KU
-#define PS_OKS_F1_MASK_L4 0x0300U
-#define PS_OKS_F1_MASK_L5 0x0C00U
-#define PS_OKS_F2_MASK_L1 0x000CU
-#define PS_OKS_F2_MASK_L2 PS_OKS_F1_MASK_L2
-#define PS_OKS_F2_MASK_L4 0x00C0U
-#define PS_OKS_F2_MASK_L5 0x3000U
-
-#elif defined(REV2) || defined(REV3) // Rev 2 or 3
 // -----------------------------------------------------
 //
 // Rev 2 and Rev 3
@@ -123,7 +89,6 @@ void setPSStatus(int i, enum ps_state theState);
 #define PS_OKS_F2_MASK_L3 0x080U
 #define PS_OKS_F2_MASK_L4 0x200U
 #define PS_OKS_F2_MASK_L5 0x800U
-#endif // REV 2
 
 bool turn_on_ps(uint16_t);
 bool check_ps(void);

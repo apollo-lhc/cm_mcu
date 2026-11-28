@@ -1,19 +1,20 @@
 
 include ./makedefs
 
-ifndef REV1
+ifdef REV1
+$(error "REV1 is no longer supported")
+endif
 ifndef REV2
 ifndef REV3
 REV3=1
 export REV3
 endif
 endif
-endif
 
-# make sure only one of REV1, REV2, REV3 is defined
-ifeq ($(words $(REV1) $(REV2) $(REV3)),0)
+# make sure only one of REV2, REV3 is defined
+ifeq ($(words $(REV2) $(REV3)),0)
 $(error "No Revision defined")
-else ifneq ($(words $(REV1) $(REV2) $(REV3)),1)
+else ifneq ($(words $(REV2) $(REV3)),1)
 $(error "Multiple Revisions defined")
 endif
 

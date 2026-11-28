@@ -14,7 +14,6 @@ SemaphoreHandle_t i2c2_sem = 0;
 SemaphoreHandle_t i2c3_sem = 0;
 SemaphoreHandle_t i2c4_sem = 0;
 SemaphoreHandle_t i2c5_sem = 0;
-SemaphoreHandle_t i2c6_sem = 0;
 SemaphoreHandle_t log_sem = 0;
 
 void initSemaphores(void)
@@ -25,7 +24,6 @@ void initSemaphores(void)
   i2c3_sem = xSemaphoreCreateMutex();
   i2c4_sem = xSemaphoreCreateMutex();
   i2c5_sem = xSemaphoreCreateMutex();
-  i2c6_sem = xSemaphoreCreateMutex();
   log_sem = xSemaphoreCreateMutex();
 }
 
@@ -47,9 +45,6 @@ SemaphoreHandle_t getSemaphore(int number)
       break;
     case 5:
       s = i2c5_sem;
-      break;
-    case 6:
-      s = i2c6_sem;
       break;
     default:
       s = 0;

@@ -265,41 +265,11 @@ main(void)
   //
   ROM_IntMasterEnable();
 
-#ifdef REV1
-  //
-  // Set relevant GPIO pins as UART pins.
-  //
-  //
-  // Configure the GPIO Pin Mux for PA2
-  // for U4RX
-  //
-  ROM_GPIOPinConfigure(GPIO_PA2_U4RX);
-  ROM_GPIOPinTypeUART(GPIO_PORTA_BASE, GPIO_PIN_2);
-
-  //
-  // Configure the GPIO Pin Mux for PA3
-  // for U4TX
-  //
-  ROM_GPIOPinConfigure(GPIO_PA3_U4TX);
-  ROM_GPIOPinTypeUART(GPIO_PORTA_BASE, GPIO_PIN_3);
-
-  //
-  // Configure the UART for 115,200, 8-N-1 operation.
-  //
-  ROM_UARTConfigSetExpClk(UART_FRONTPANEL, g_ui32SysClock, 115200,
-                          (UART_CONFIG_WLEN_8 | UART_CONFIG_STOP_ONE | UART_CONFIG_PAR_NONE));
-  //
-  // Enable the UART interrupt.
-  //
-  ROM_IntEnable(INT_UART4);
-  ROM_UARTIntEnable(UART_FRONTPANEL, UART_INT_RX | UART_INT_RT);
-#else // REV2
   //
   // Enable the UART interrupt.
   //
   ROM_IntEnable(INT_UART0);
   ROM_UARTIntEnable(UART0_BASE, UART_INT_RX | UART_INT_RT);
-#endif
   //
   // Prompt for text to be entered.
   //

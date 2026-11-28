@@ -14,8 +14,6 @@
 #include "I2CCommunication.h"
 #include "Tasks.h"
 
-#if defined(REV2) || defined(REV3)
-
 // must grab and release the semaphore in a larger scope when calling this function
 int clear_clk_stickybits(void)
 {
@@ -265,4 +263,3 @@ int resetClockSynth(int device)
 
   return 0;
 }
-#endif // REV2 || REV3

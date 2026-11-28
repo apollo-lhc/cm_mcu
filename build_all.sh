@@ -15,13 +15,9 @@ trap 'echo "\"${last_command}\" command failed with exit code $?."' ERR
 unset REV1 REV2 REV3
 
 make clean
-make -j REV1=1  > /dev/null
-make clean
 make -j REV2=1  > /dev/null
 make clean
 make -j REV3=1  > /dev/null
-make COMPILER=clang clean 
-make  -j REV1=1 COMPILER=clang > /dev/null
 make COMPILER=clang clean
 make -j REV2=1 COMPILER=clang > /dev/null
 make COMPILER=clang clean

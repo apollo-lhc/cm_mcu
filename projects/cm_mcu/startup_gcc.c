@@ -88,16 +88,8 @@ __attribute__((section(".isr_vector"))) void (*const g_pfnVectors[])(void) = {
     IntDefaultHandler,   // GPIO Port C
     IntDefaultHandler,   // GPIO Port D
     IntDefaultHandler,   // GPIO Port E
-#ifdef REV1
-    IntDefaultHandler, // UART0 Rx and Tx
-#else
     UART0IntHandler, // UART0 Rx and Tx
-#endif
-#ifdef REV1
-    UART1IntHandler, // UART1 Rx and Tx -- ZYNQ UART
-#else
     IntDefaultHandler, // UART1 Rx and Tx
-#endif
     IntDefaultHandler,  // SSI0 Rx and Tx
     I2CSlave0Interrupt, // I2C0 Master and Slave
     IntDefaultHandler,  // PWM Fault
@@ -110,11 +102,7 @@ __attribute__((section(".isr_vector"))) void (*const g_pfnVectors[])(void) = {
     IntDefaultHandler,  // ADC Sequence 2
     IntDefaultHandler,  // ADC Sequence 3
     IntDefaultHandler,  // Watchdog timer
-#ifdef REV1
-    Timer0AIntHandler, // Timer 0 subtimer A
-#else                  // not REV1
     IntDefaultHandler, // Timer 0 subtimer A
-#endif
     IntDefaultHandler,      // Timer 0 subtimer B
     IntDefaultHandler,      // Timer 1 subtimer A
     IntDefaultHandler,      // Timer 1 subtimer B
@@ -152,18 +140,10 @@ __attribute__((section(".isr_vector"))) void (*const g_pfnVectors[])(void) = {
     IntDefaultHandler,      // SSI2 Rx and Tx
     IntDefaultHandler,      // SSI3 Rx and Tx
     IntDefaultHandler,      // UART3 Rx and Tx
-#ifdef REV1
-    UART4IntHandler, // UART4 Rx and Tx -- FRONT PANEL
-#else
     IntDefaultHandler, // UART4 Rx and Tx
-#endif
     IntDefaultHandler, // UART5 Rx and Tx
     IntDefaultHandler, // UART6 Rx and Tx
-#ifdef REV1
-    IntDefaultHandler, // UART7 Rx and Tx
-#else                  // not REV1
     UART7IntHandler, // UART7 Rx and Tx -- non-CLI interface to Zynq in REV2/3
-#endif
     SMBusMasterIntHandler2, // I2C2 Master and Slave
     SMBusMasterIntHandler3, // I2C3 Master and Slave
     IntDefaultHandler,      // Timer 4 subtimer A
@@ -205,7 +185,7 @@ __attribute__((section(".isr_vector"))) void (*const g_pfnVectors[])(void) = {
     IntDefaultHandler,      // Timer 6 subtimer B
     IntDefaultHandler,      // Timer 7 subtimer A
     IntDefaultHandler,      // Timer 7 subtimer B
-    SMBusMasterIntHandler6, // I2C6 Master and Slave
+    IntDefaultHandler,      // I2C6 Master and Slave
     IntDefaultHandler,      // I2C7 Master and Slave
     IntDefaultHandler,      // HIM Scan Matrix Keyboard 0
     IntDefaultHandler,      // One Wire 0

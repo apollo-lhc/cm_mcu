@@ -326,9 +326,6 @@ int log_add_fp(FILE *fp, int level)
 
 static void init_event(log_Event *ev, void *udata)
 {
-#ifdef REV1 // no RTC in Rev1
-  ev->time = xTaskGetTickCount();
-#else  // REV2 and later
   struct tm now;
   ROM_HibernateCalendarGet(&now);
   if (now.tm_year < 120) { // RTC not yet set
@@ -338,7 +335,6 @@ static void init_event(log_Event *ev, void *udata)
     ev->time = now.tm_min + 100 * now.tm_hour + 10000 * (now.tm_mday) +
                1000000 * (now.tm_mon + 1) + 100000000 * (now.tm_year - 100);
   }
-#endif // REV2 and later
   ev->udata = udata;
 }
 

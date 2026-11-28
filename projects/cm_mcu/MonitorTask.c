@@ -68,7 +68,7 @@ void MonitorTask(void *parameters)
   configASSERT(args->name != 0);
   configASSERT(args->n_devices * args->n_pages <= 32);
 
-  // derive the I2C bus index (1-6) from the controller pointer so we can use
+  // derive the I2C bus index (1-5) from the controller pointer so we can use
   // the notification-based apollo_i2c_ctl_* wrappers.
   uint8_t i2c_dev = smbus_get_device_index(args->smbus);
   configASSERT(i2c_dev != 0);

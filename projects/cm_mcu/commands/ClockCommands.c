@@ -74,14 +74,12 @@ BaseType_t clkmon_ctl(int argc, char **argv, char *m)
     m[copied] = '\0';
   }
   c = 0;
-#if defined(REV2) || defined(REV3)
   copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Program (read from clock chip): %s", clkprog_args[i].progname_clkdesgid);
   if (strncmp(clkprog_args[i].progname_clkdesgid, "5395ABP1", 3) == 0 || strncmp(clkprog_args[i].progname_clkdesgid, "5341ABP1", 3) == 0) {
     copied += snprintf(m + copied, SCRATCH_SIZE - copied, " (not found)");
   }
 
   snprintf(m + copied, SCRATCH_SIZE - copied, "\r\nProgram (read from eeprom): %s\r\n", clkprog_args[i].progname_eeprom);
-#endif
 
   return pdFALSE;
 }
@@ -378,7 +376,6 @@ BaseType_t clk_reset(int argc, char **argv, char *m)
   return pdFALSE;
 }
 
-#if defined(REV2) || defined(REV3)
 // this command takes one argument
 BaseType_t clearclk_ctl(int argc, char **argv, char *m)
 {
@@ -443,4 +440,3 @@ BaseType_t init_load_clock_ctl(int argc, char **argv, char *m)
   }
   return pdFALSE;
 }
-#endif // REV2 or REV3

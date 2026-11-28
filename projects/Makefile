@@ -1,9 +1,6 @@
 
 
-DIRS=boot_loader cm_mcu #i2c-sensors 
-ifneq "$(or  $(REV3), $(REV2))" ""
-DIRS+=prod_test # only build prod_test if REV2 or REV3 is defined
-endif
+DIRS=boot_loader cm_mcu prod_test #i2c-sensors 
 
 DIRSCLEAN=$(addsuffix .clean,$(DIRS))
 

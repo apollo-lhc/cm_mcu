@@ -25,7 +25,6 @@
 
 uint32_t ff_PRESENT_mask = 0; // global variable from getting combined ff signals
 uint32_t ff_USER_mask = 0;    // global variable of ff signals from user input
-#if defined(REV2) || defined(REV3)
 uint32_t f1_ff12xmit_4v0_sel = 0; // global variable for FPGA1 12-ch xmit ff's power-supply physical selection
 uint32_t f2_ff12xmit_4v0_sel = 0; // global variable for FPGA2 12-ch xmit ff's power-supply physical selection
 
@@ -36,19 +35,13 @@ struct ff_bit_mask_t ff_bitmask_args[4] = {
     {0U, 0U}, // {0, 4} bits correspond to ffl4_f2 devices
 };
 
-#endif
-
 void setFFmask(uint32_t ff_combined_present)
 {
 
   log_info(LOG_SERVICE, "%s:FF EEPROM masks\r\n", __func__);
 
   // int32_t data = (~ff_combined_present) & 0xFFFFFU; // the bit value for an FF mask is an inverted bit value of the PRESENT signals
-#ifdef REV1
-  uint32_t data = (~ff_combined_present) & 0x1FFFFFFU;
-#elif defined(REV2) || defined(REV3) // TODO: check
   uint32_t data = (ff_combined_present) & 0xFFFFFU;
-#endif                               // REV1
   uint32_t current = read_eeprom_single(EEPROM_ID_FF_ADDR);
   ff_USER_mask = current;
   ff_PRESENT_mask = data;
@@ -96,20 +89,12 @@ void setFFmask(uint32_t ff_combined_present)
 uint32_t readFFpresentSignals(bool acquire_sem)
 {
   // outputs from *_PRESENT pins for constructing ff_PRESENT_mask
-#ifdef REV1
-  //      4.05 I2C KU15P OPTICS
-  uint32_t present_FFL4_F1, present_FFL12_F1,
-      //      4.06 I2C VU7P OPTICS (the I/O expanders at 0x20 and 0x21 have mixed 4-ch (ffl4) and 12-ch (FFL12) pins)
-      present_0X20_F2, present_0X21_F2, present_FFL4_0X20_F2, present_FFL12_0X20_F2,
-      present_FFL4_0X21_F2, present_FFL12_0X21_F2;
-#elif defined(REV2) || defined(REV3)
   // 4.05 I2C FPGA31 OPTICS
   uint32_t present_FFL4_F1_bar;
   uint32_t present_FFL12_F1_bar;
   // 4.06 I2C FPGA2 OPTICS
   uint32_t present_FFL4_F2_bar;
   uint32_t present_FFL12_F2_bar;
-#endif // REV2
 
   // grab the semaphore to ensure unique access to I2C controller
   // otherwise, block its operations indefinitely until it's available
@@ -117,16 +102,7 @@ uint32_t readFFpresentSignals(bool acquire_sem)
     acquireI2CSemaphoreBlock(i2c4_sem);
   }
 
-#ifdef REV1
-  // to port 7
-  apollo_i2c_ctl_w(4, 0x70, 1, 0x80);
-  apollo_i2c_ctl_reg_r(4, 0x20, 1, 0x01, 1, &present_FFL12_F1);
-  apollo_i2c_ctl_w(4, 0x70, 1, 0x0);
-  // to port 6
-  apollo_i2c_ctl_w(4, 0x71, 1, 0x40);
-  apollo_i2c_ctl_reg_r(4, 0x21, 1, 0x00, 1, &present_FFL4_F1);
-  apollo_i2c_ctl_w(4, 0x71, 1, 0x00);
-#elif defined(REV2)
+#if defined(REV2)
   // to port 7
   apollo_i2c_ctl_w(4, 0x70, 1, 0x80);
   apollo_i2c_ctl_reg_r(4, 0x20, 1, 0x01, 1, &present_FFL12_F1_bar); // active low
@@ -166,16 +142,7 @@ uint32_t readFFpresentSignals(bool acquire_sem)
     acquireI2CSemaphoreBlock(i2c3_sem);
   }
 
-#ifdef REV1
-  // to port 0
-  apollo_i2c_ctl_w(3, 0x72, 1, 0x01);
-  apollo_i2c_ctl_reg_r(3, 0x20, 1, 0x01, 1, &present_0X20_F2);
-  apollo_i2c_ctl_w(3, 0x72, 1, 0x0);
-  // to port 1
-  apollo_i2c_ctl_w(3, 0x72, 1, 0x02);
-  apollo_i2c_ctl_reg_r(3, 0x21, 1, 0x01, 1, &present_0X21_F2);
-  apollo_i2c_ctl_w(3, 0x72, 1, 0x0);
-#elif defined(REV2)
+#if defined(REV2)
   // to port 7
   apollo_i2c_ctl_w(3, 0x70, 1, 0x80);
   apollo_i2c_ctl_reg_r(3, 0x20, 1, 0x01, 1, &present_FFL12_F2_bar); // active low
@@ -210,24 +177,7 @@ uint32_t readFFpresentSignals(bool acquire_sem)
     xSemaphoreGive(i2c3_sem);
   }
 
-#ifdef REV1
-  uint32_t present_FFL12_BOTTOM_F1 = present_FFL12_F1 & 0x3FU;    // bottom 6 bits
-  uint32_t present_FFL12_TOP_F1 = (present_FFL12_F1 >> 6) & 0x3U; // top 2 bits
-  present_FFL4_F1 = (present_FFL4_F1 >> 5) & 0x7U;                // bits 5-7
-  present_FFL12_0X20_F2 = (present_0X20_F2 >> 6) & 0x3U;          // bit 6-7
-  present_FFL4_0X20_F2 = present_0X20_F2 & 0x3FU;                 // bottom 6 bits
-  present_FFL12_0X21_F2 = (present_0X21_F2 >> 4) & 0x3U;          // bit 4-5
-  present_FFL4_0X21_F2 = (present_0X21_F2 >> 2) & 0xFU;           // bit 4 bits
-
-  uint32_t ff_combined_present = ((present_FFL12_0X21_F2) << 23) | // 2 bits
-                                 ((present_FFL12_0X20_F2) << 21) | // 2 bits
-                                 ((present_FFL4_0X21_F2) << 17) |  // 4 bits
-                                 ((present_FFL4_0X20_F2) << 11) |  // 6 bits
-                                 ((present_FFL12_TOP_F1) << 9) |   // 2 bits
-                                 (present_FFL4_F1) << 6 |          // 3 bits
-                                 ((present_FFL12_BOTTOM_F1));      // 6 bits
-
-#elif defined(REV2)
+#if defined(REV2)
   present_FFL12_F1_bar = present_FFL12_F1_bar & 0x3FU;     // bottom 6 bits
   present_FFL12_F2_bar = present_FFL12_F2_bar & 0x3FU;     // bottom 6 bits
   present_FFL4_F1_bar = (present_FFL4_F1_bar >> 4) & 0xFU; // bits 4-7
@@ -264,7 +214,6 @@ uint32_t readFFpresentSignals(bool acquire_sem)
 
 #endif // REV
 
-#if defined(REV2) || defined(REV3)
   // dump all the masks using log_info
   log_info(LOG_SERVICE, "F1 4v0 switch:    0x%x\r\n", f1_ff12xmit_4v0_sel);
   log_info(LOG_SERVICE, "F2 4v0 switch:    0x%x\r\n", f2_ff12xmit_4v0_sel);
@@ -272,7 +221,6 @@ uint32_t readFFpresentSignals(bool acquire_sem)
   log_info(LOG_SERVICE, "F1  4-ch FF mask: 0x%02x\r\n", ff_bitmask_args[1].present_bit_mask);
   log_info(LOG_SERVICE, "F2 12-ch FF mask: 0x%02x\r\n", ff_bitmask_args[2].present_bit_mask);
   log_info(LOG_SERVICE, "F2  4-ch FF mask: 0x%02x\r\n", ff_bitmask_args[3].present_bit_mask);
-#endif
 
   return ff_combined_present;
 }
@@ -357,7 +305,6 @@ uint16_t getFFtempRaw(const uint8_t i)
   return get_FF_TEMPERATURE_data(i);
 }
 
-#if defined(REV2) || defined(REV3)
 // returns optical power in uW
 // not that the 4 channel and 12 channel data is encoded differently
 // see the relevant data sheets and comments below
@@ -593,5 +540,3 @@ uint16_t getFF12ChPresentTxMask(int device)
 
   return mask;
 }
-
-#endif // end REV2 or REV3
