@@ -176,6 +176,7 @@ static const char *ebuf_errstrings[] = {
     "Power Off - PG timeout",
     "Power Config failed",
     "Malloc failed",
+    "Time reference",
 };
 #define EBUF_N_ERRSTRINGS (sizeof(ebuf_errstrings) / sizeof(ebuf_errstrings[0]))
 
@@ -237,6 +238,7 @@ int errbuffer_get_messagestr(const uint32_t word, char *m, size_t s)
     case EBUF_CLKINIT_FAILURE:
     case EBUF_POWER_CONFIG_FAIL:
     case EBUF_MALLOC_FAIL:
+    case EBUF_TIME_REF:
       ERRBUF_APPEND(" ");
       break;
     default:
@@ -564,6 +566,15 @@ void errbuffer_power_fail(uint16_t failmask)
 void errbuffer_power_fail_clear(void)
 {
   errbuffer_put(EBUF_PWR_FAILURE_CLR, 0);
+}
+
+// absolute-time reference: 32-bit seconds MSB first, 8 bits here + 3 continuations
+void errbuffer_time_ref(uint32_t seconds)
+{
+  errbuffer_put(EBUF_TIME_REF, (seconds >> 24) & 0xFFU);
+  errbuffer_put(EBUF_CONTINUATION, (seconds >> 16) & 0xFFU);
+  errbuffer_put(EBUF_CONTINUATION, (seconds >> 8) & 0xFFU);
+  errbuffer_put(EBUF_CONTINUATION, seconds & 0xFFU);
 }
 #endif // USE_ERROR_EPROM
 // These register locations are defined by the ARM Cortex-M4F

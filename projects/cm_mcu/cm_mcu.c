@@ -271,7 +271,7 @@ __attribute__((noreturn)) int main(void)
   xPwrQueue = xQueueCreate(10, sizeof(uint32_t)); // PWR queue
   configASSERT(xPwrQueue != NULL);
 
-  xEPRMQueue_in = xQueueCreate(5, sizeof(uint64_t)); // EPRM queues
+  xEPRMQueue_in = xQueueCreate(12, sizeof(uint64_t)); // EPRM queues; >= 8 for an error-log time reference
   configASSERT(xEPRMQueue_in != NULL);
   xEPRMQueue_out = xQueueCreate(5, sizeof(uint64_t));
   configASSERT(xEPRMQueue_out != NULL);

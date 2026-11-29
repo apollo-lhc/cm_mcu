@@ -5,6 +5,7 @@
  *      Author: fatimayousuf
  */
 
+#include <time.h>
 #include "BufferCommands.h"
 
 // This command takes 1 arg, the data to be written to the buffer
@@ -22,8 +23,19 @@ BaseType_t errbuff_in(int argc, char **argv, char *m)
 }
 #define EBUFFOUT_MAX_ENTRIES 64
 // must exceed the longest errbuffer_get_messagestr() output: ~47-char header
-// ("Temp High (TM4C FPGA FF DCDC)" + timestamp/count) + 20-char suffix
-#define EBUFFOUT_MIN_REMAINING 80
+// ("Temp High (TM4C FPGA FF DCDC)" + timestamp/count) + 20-char suffix + 19-char " [date time]"
+#define EBUFFOUT_MIN_REMAINING 100
+// Apply a time reference to entries at most this many minutes after it. Daily references keep
+// real entries within 1440; the ~49.7 d tick overflow resets the minute field, and this keeps
+// entries after it uptime-only until the next reference.
+#define EBUFFOUT_REF_MAX_MIN 1500
+static int errbuff_abs_time(char *m, size_t s, uint32_t seconds)
+{
+  struct tm t;
+  RTCSecondsToTm(seconds, &t);
+  return snprintf(m, s, " [%04d-%02d-%02d %02d:%02d]", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
+                  t.tm_hour, t.tm_min);
+}
 BaseType_t errbuff_out(int argc, char **argv, char *m)
 {
   int copied = 0;
@@ -33,27 +45,65 @@ BaseType_t errbuff_out(int argc, char **argv, char *m)
     copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Please enter a number 64 or less \r\n");
     return pdFALSE;
   }
+  // read the whole ring, oldest first, so a time reference older than the window is found
+  uint32_t cap = errbuffer_capacity();
+  if (cap > EBUFFOUT_MAX_ENTRIES)
+    cap = EBUFFOUT_MAX_ENTRIES;
+  if (num > cap)
+    num = cap;
   uint32_t arr[EBUFFOUT_MAX_ENTRIES];
   uint32_t(*arrptr)[EBUFFOUT_MAX_ENTRIES] = &arr;
-  errbuffer_get(num, arrptr);
+  errbuffer_get(cap, arrptr);
+  const uint32_t first = cap - num; // first entry printed
 
-  static int i = 0;
+  static uint32_t i = 0; // entries of the window already printed
   if (i == 0) {
     copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Entries in EEPROM buffer:\r\n");
   }
-  for (; i < num; ++i) {
-    uint32_t word = (*arrptr)[i];
+  // time reference state, rebuilt from the oldest entry on every call
+  bool have_ref = false;
+  uint32_t ref_s = 0;
+  uint16_t ref_min = 0;
+  uint32_t consumed = 0; // continuations that belong to a time reference
+  for (uint32_t j = 0; j < cap; ++j) {
+    uint32_t word = (*arrptr)[j];
     uint16_t errcode = EBUF_ERRCODE(word);
+    bool skip = false;
+    if (consumed > 0) {
+      --consumed;
+      skip = true;
+    }
+    else if (errcode == EBUF_RESTART) {
+      have_ref = false; // never across a reboot
+    }
+    else if (errcode == EBUF_TIME_REF && j + 3 < cap) {
+      uint32_t s = EBUF_DATA(word);
+      uint32_t b = 1;
+      for (; b <= 3 && EBUF_ERRCODE((*arrptr)[j + b]) == EBUF_CONTINUATION; ++b)
+        s = (s << 8) | EBUF_DATA((*arrptr)[j + b]);
+      if (b == 4) { // complete record; an interleaved one is ignored
+        have_ref = true;
+        ref_s = s;
+        ref_min = EBUF_ENTRY_TIMESTAMP(word);
+        consumed = 3;
+      }
+    }
+    if (j < first + i || skip)
+      continue;
     // if this is a continuation and it's not the first entry we see
-    if (errcode == EBUF_CONTINUATION && i != 0) {
+    if (errcode == EBUF_CONTINUATION && j != first) {
       uint16_t errdata = EBUF_DATA(word);
       copied += snprintf(m + copied, SCRATCH_SIZE - copied, " 0x%02x", errdata);
     }
     else {
       copied += errbuffer_get_messagestr(word, m + copied, SCRATCH_SIZE - copied);
+      uint16_t dmin = (uint16_t)(EBUF_ENTRY_TIMESTAMP(word) - ref_min);
+      // the reference line itself has dmin == 0
+      if (have_ref && word != 0 && word != 0xFFFFFFFFU && dmin <= EBUFFOUT_REF_MAX_MIN)
+        copied += errbuff_abs_time(m + copied, SCRATCH_SIZE - copied, ref_s + dmin * 60U);
     }
+    i = j - first + 1;
     if ((SCRATCH_SIZE - copied) < EBUFFOUT_MIN_REMAINING && (i < num)) { // buffer almost full
-      ++i;
       return pdTRUE;
     }
   }
