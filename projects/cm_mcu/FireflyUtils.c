@@ -23,8 +23,8 @@
 #include "driverlib/eeprom.h"
 #include "FireflyUtils.h"
 
-uint32_t ff_PRESENT_mask = 0; // global variable from getting combined ff signals
-uint32_t ff_USER_mask = 0;    // global variable of ff signals from user input
+uint32_t ff_PRESENT_mask = 0;     // global variable from getting combined ff signals
+uint32_t ff_USER_mask = 0;        // global variable of ff signals from user input
 uint32_t f1_ff12xmit_4v0_sel = 0; // global variable for FPGA1 12-ch xmit ff's power-supply physical selection
 uint32_t f2_ff12xmit_4v0_sel = 0; // global variable for FPGA2 12-ch xmit ff's power-supply physical selection
 

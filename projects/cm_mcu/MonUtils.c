@@ -176,4 +176,3 @@ struct MonitorTaskI2CArgs_t clk_args = {
     .typeCallback = ClockType,
     .presentCallback = NULL,
 };
-

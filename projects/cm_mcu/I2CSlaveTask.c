@@ -31,7 +31,7 @@
 //    presumably also set via the task argument.
 // 3. Replace all instances of I2C0_BASE with the appropriate parameter
 
-#define SLAVE_I2C_BASE I2C0_BASE
+#define SLAVE_I2C_BASE     I2C0_BASE
 #define I2C0_SLAVE_ADDRESS 0x40
 
 extern uint32_t g_ui32SysClock;

@@ -756,7 +756,7 @@ void ZynqMonTask(void *parameters)
         zm_send_data(zynqmon_data);
       } // if not test mode
 
-    }  // if ( enabled)
+    } // if ( enabled)
 
     // monitor stack usage for this task
     static UBaseType_t vv = 4096;

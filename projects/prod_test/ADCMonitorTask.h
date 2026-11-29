@@ -6,8 +6,8 @@
 #define ADC_MAX_VOLTAGE_RANGE 2.5f
 
 // ADC task
-#define ADC_CHANNEL_COUNT   21
-#define ADC_INFO_TEMP_ENTRY 20     // this needs to be manually kept correct.
+#define ADC_CHANNEL_COUNT         21
+#define ADC_INFO_TEMP_ENTRY       20 // this needs to be manually kept correct.
 #define ADC_INFO_GEN_VCC_INIT_CH  0
 #define ADC_INFO_GEN_VCC_4V0_CH   3
 #define ADC_INFO_GEN_VCC_FIN_CH   4

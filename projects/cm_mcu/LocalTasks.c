@@ -205,7 +205,7 @@ const struct dev_i2c_addr_t fpga_addrs_f1only[] = {
     {"F1_2", 0x70, 3, 0x47}, // F1 X1Y0
     {"F1_3", 0x70, 3, 0x45}, // F1 X1Y1
 };
-#define F1_NDEVICES   4
+#define F1_NDEVICES 4
 
 const struct dev_i2c_addr_t fpga_addrs_f2only[] = {
     {"F2_0", 0x70, 1, 0x36}, // F2 X0Y0
@@ -213,7 +213,7 @@ const struct dev_i2c_addr_t fpga_addrs_f2only[] = {
     {"F2_2", 0x70, 1, 0x47}, // F2 X1Y0
     {"F2_3", 0x70, 1, 0x45}, // F2 X1Y1
 };
-#define F2_NDEVICES   4
+#define F2_NDEVICES 4
 
 const struct pm_command_t pm_command_fpga[] = {
     {0x8d, 2, "READ_TEMPERATURE_1", "C",

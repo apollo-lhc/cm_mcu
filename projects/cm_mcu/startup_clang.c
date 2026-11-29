@@ -149,41 +149,41 @@ DEFINE_HANDLER(pwm1_fault);
 // The Nested Vectored Interrupt Controller (NVIC) Table:
 // Mark with .nvic_table (as in the linker script) so it'll be placed correctly
 void (*nvic_table[])(void) __attribute__((used, section(".isr_vector"))) = {
-    ResetISR,            // The reset handler
-    HANDLER(NmiSR),      // The NMI handler
-    HardFault_handler,   // The hard fault handler -- was FaultISR
-    IntDefaultHandler,   // The MPU fault handler
-    IntDefaultHandler,   // The bus fault handler
-    IntDefaultHandler,   // The usage fault handler
-    0,                   // Reserved
-    0,                   // Reserved
-    0,                   // Reserved
-    0,                   // Reserved
-    vPortSVCHandler,     // SVCall handler
-    IntDefaultHandler,   // Debug monitor handler
-    0,                   // Reserved
-    xPortPendSVHandler,  // The PendSV handler
-    xPortSysTickHandler, // The SysTick handler
-    IntDefaultHandler,   // GPIO Port A
-    IntDefaultHandler,   // GPIO Port B
-    IntDefaultHandler,   // GPIO Port C
-    IntDefaultHandler,   // GPIO Port D
-    IntDefaultHandler,   // GPIO Port E
-    UART0IntHandler, // UART0 Rx and Tx
-    IntDefaultHandler, // UART1 Rx and Tx
-    IntDefaultHandler,  // SSI0 Rx and Tx
-    I2CSlave0Interrupt, // I2C0 Master and Slave
-    IntDefaultHandler,  // PWM Fault
-    IntDefaultHandler,  // PWM Generator 0
-    IntDefaultHandler,  // PWM Generator 1
-    IntDefaultHandler,  // PWM Generator 2
-    IntDefaultHandler,  // Quadrature Encoder 0
-    IntDefaultHandler,  // ADC Sequence 0
-    ADCSeq1Interrupt,   // ADC Sequence 1
-    IntDefaultHandler,  // ADC Sequence 2
-    IntDefaultHandler,  // ADC Sequence 3
-    IntDefaultHandler,  // Watchdog timer
-    IntDefaultHandler, // Timer 0 subtimer A
+    ResetISR,               // The reset handler
+    HANDLER(NmiSR),         // The NMI handler
+    HardFault_handler,      // The hard fault handler -- was FaultISR
+    IntDefaultHandler,      // The MPU fault handler
+    IntDefaultHandler,      // The bus fault handler
+    IntDefaultHandler,      // The usage fault handler
+    0,                      // Reserved
+    0,                      // Reserved
+    0,                      // Reserved
+    0,                      // Reserved
+    vPortSVCHandler,        // SVCall handler
+    IntDefaultHandler,      // Debug monitor handler
+    0,                      // Reserved
+    xPortPendSVHandler,     // The PendSV handler
+    xPortSysTickHandler,    // The SysTick handler
+    IntDefaultHandler,      // GPIO Port A
+    IntDefaultHandler,      // GPIO Port B
+    IntDefaultHandler,      // GPIO Port C
+    IntDefaultHandler,      // GPIO Port D
+    IntDefaultHandler,      // GPIO Port E
+    UART0IntHandler,        // UART0 Rx and Tx
+    IntDefaultHandler,      // UART1 Rx and Tx
+    IntDefaultHandler,      // SSI0 Rx and Tx
+    I2CSlave0Interrupt,     // I2C0 Master and Slave
+    IntDefaultHandler,      // PWM Fault
+    IntDefaultHandler,      // PWM Generator 0
+    IntDefaultHandler,      // PWM Generator 1
+    IntDefaultHandler,      // PWM Generator 2
+    IntDefaultHandler,      // Quadrature Encoder 0
+    IntDefaultHandler,      // ADC Sequence 0
+    ADCSeq1Interrupt,       // ADC Sequence 1
+    IntDefaultHandler,      // ADC Sequence 2
+    IntDefaultHandler,      // ADC Sequence 3
+    IntDefaultHandler,      // Watchdog timer
+    IntDefaultHandler,      // Timer 0 subtimer A
     IntDefaultHandler,      // Timer 0 subtimer B
     IntDefaultHandler,      // Timer 1 subtimer A
     IntDefaultHandler,      // Timer 1 subtimer B
@@ -221,10 +221,10 @@ void (*nvic_table[])(void) __attribute__((used, section(".isr_vector"))) = {
     IntDefaultHandler,      // SSI2 Rx and Tx
     IntDefaultHandler,      // SSI3 Rx and Tx
     IntDefaultHandler,      // UART3 Rx and Tx
-    IntDefaultHandler, // UART4 Rx and Tx
-    IntDefaultHandler, // UART5 Rx and Tx
-    IntDefaultHandler, // UART6 Rx and Tx
-    UART7IntHandler, // UART7 Rx and Tx -- non-CLI interface to Zynq in REV2/3
+    IntDefaultHandler,      // UART4 Rx and Tx
+    IntDefaultHandler,      // UART5 Rx and Tx
+    IntDefaultHandler,      // UART6 Rx and Tx
+    UART7IntHandler,        // UART7 Rx and Tx -- non-CLI interface to Zynq in REV2/3
     SMBusMasterIntHandler2, // I2C2 Master and Slave
     SMBusMasterIntHandler3, // I2C3 Master and Slave
     IntDefaultHandler,      // Timer 4 subtimer A

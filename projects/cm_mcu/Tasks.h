@@ -42,8 +42,8 @@ typedef union {
 void InitTask(void *parameters);
 
 // ADC task
-#define ADC_CHANNEL_COUNT   21
-#define ADC_INFO_TEMP_ENTRY 20 // this needs to be manually kept correct.
+#define ADC_CHANNEL_COUNT         21
+#define ADC_INFO_TEMP_ENTRY       20 // this needs to be manually kept correct.
 #define ADC_INFO_GEN_VCC_INIT_CH  0
 #define ADC_INFO_GEN_VCC_4V0_CH   3
 #define ADC_INFO_GEN_VCC_FIN_CH   4
@@ -185,7 +185,7 @@ void MonitorTask(void *parameters);
 void MonitorI2CTask(void *parameters);
 void MonitorTaskI2C(void *parameters);
 #define N_PM_ADDRS_DCDC 7
-#define N_EXTRA_CMDS 8
+#define N_EXTRA_CMDS    8
 
 // The LGA80D (ZL8802) glitches (READ_TEMPERATURE_1 returns 0xFFFF, STATUS_CML bit 1 sets) when a
 // command follows the PAGE write too closely. Wait this long after a PAGE write before the next
