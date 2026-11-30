@@ -22,19 +22,19 @@ BaseType_t errbuff_in(int argc, char **argv, char *m)
   return pdFALSE;
 }
 #define EBUFFOUT_MAX_ENTRIES 64
-// must exceed the longest errbuffer_get_messagestr() output: ~47-char header
-// ("Temp High (TM4C FPGA FF DCDC)" + timestamp/count) + 20-char suffix + 19-char " [date time]"
+// must exceed the longest errbuffer_get_messagestr() output: ~65-char header
+// ("Temp High (TM4C FPGA FF DCDC)" + 16-char date time + uptime + count) + 20-char suffix
 #define EBUFFOUT_MIN_REMAINING 100
 // Apply a time reference to entries at most this many minutes after it. Daily references keep
 // real entries within 1440; the ~49.7 d tick overflow resets the minute field, and this keeps
 // entries after it uptime-only until the next reference.
 #define EBUFFOUT_REF_MAX_MIN 1500
-static int errbuff_abs_time(char *m, size_t s, uint32_t seconds)
+static void errbuff_abs_time(char *m, size_t s, uint32_t seconds)
 {
   struct tm t;
   RTCSecondsToTm(seconds, &t);
-  return snprintf(m, s, " [%04d-%02d-%02d %02d:%02d]", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
-                  t.tm_hour, t.tm_min);
+  snprintf(m, s, "%04d-%02d-%02d %02d:%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, t.tm_hour,
+           t.tm_min);
 }
 BaseType_t errbuff_out(int argc, char **argv, char *m)
 {
@@ -58,6 +58,19 @@ BaseType_t errbuff_out(int argc, char **argv, char *m)
 
   static uint32_t i = 0; // entries of the window already printed
   if (i == 0) {
+    uint32_t now_s;
+    if (RTCGetLocalSeconds(&now_s)) {
+      char now[20];
+      errbuff_abs_time(now, sizeof(now), now_s);
+      copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Current time: %s\r\n", now);
+    }
+    else {
+      copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Current time: RTC not set\r\n");
+    }
+    // same computation as the entry timestamps in errbuffer_put()
+    uint16_t up = xTaskGetTickCount() * portTICK_PERIOD_MS / 60000;
+    copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Uptime:       %02u %02u:%02u\r\n",
+                       up / 1440, up / 60 % 24, up % 60);
     copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Entries in EEPROM buffer:\r\n");
   }
   // time reference state, rebuilt from the oldest entry on every call
@@ -96,11 +109,15 @@ BaseType_t errbuff_out(int argc, char **argv, char *m)
       copied += snprintf(m + copied, SCRATCH_SIZE - copied, " 0x%02x", errdata);
     }
     else {
-      copied += errbuffer_get_messagestr(word, m + copied, SCRATCH_SIZE - copied);
+      char when[20];
+      const char *whenp = NULL;
       uint16_t dmin = (uint16_t)(EBUF_ENTRY_TIMESTAMP(word) - ref_min);
       // the reference line itself has dmin == 0
-      if (have_ref && word != 0 && word != 0xFFFFFFFFU && dmin <= EBUFFOUT_REF_MAX_MIN)
-        copied += errbuff_abs_time(m + copied, SCRATCH_SIZE - copied, ref_s + dmin * 60U);
+      if (have_ref && word != 0 && word != 0xFFFFFFFFU && dmin <= EBUFFOUT_REF_MAX_MIN) {
+        errbuff_abs_time(when, sizeof(when), ref_s + dmin * 60U);
+        whenp = when;
+      }
+      copied += errbuffer_get_messagestr(word, whenp, m + copied, SCRATCH_SIZE - copied);
     }
     i = j - first + 1;
     if ((SCRATCH_SIZE - copied) < EBUFFOUT_MIN_REMAINING && (i < num)) { // buffer almost full

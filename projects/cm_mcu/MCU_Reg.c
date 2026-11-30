@@ -463,7 +463,7 @@ static enum mcu_reg_result mcu_local_write7f(uint8_t address, const uint8_t *dat
     if (seconds < RTC_SET_MIN_SECONDS)
       return MCU_REG_INVALID_VALUE;
     RTCSetLocalSeconds(seconds); // synchronous, no queue
-    errbuffer_time_ref(seconds);  // 8 gatekeeper writes; xEPRMQueue_in is sized to take them
+    errbuffer_time_ref(seconds); // 8 gatekeeper writes; xEPRMQueue_in is sized to take them
     return MCU_REG_OK;
   }
   if (address != CTRL_OFF_COMMAND)

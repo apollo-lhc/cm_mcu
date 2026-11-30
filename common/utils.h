@@ -129,8 +129,9 @@ uint32_t errbuffer_entry(uint16_t errcode, uint16_t errdata);
 int clamp_copied(int copied, size_t s);
 
 // put the error string into the provided buffer and return
-// the number of chars copied into the buffer.
-int errbuffer_get_messagestr(const uint32_t word, char *m, size_t s);
+// the number of chars copied into the buffer. when, if not NULL, is printed in the
+// first column (e.g. "YYYY-MM-DD HH:MM"), before the uptime.
+int errbuffer_get_messagestr(const uint32_t word, const char *when, char *m, size_t s);
 
 // specific error functions
 void errbuffer_temp_high(uint8_t tm4c, uint8_t fpga, uint8_t ffly, uint8_t dcdc);

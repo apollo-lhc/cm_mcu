@@ -189,7 +189,7 @@ __attribute__((noinline)) int clamp_copied(int copied, size_t s)
 
 // put the error string into the provided buffer and return
 // the number of chars copied into the buffer.
-int errbuffer_get_messagestr(const uint32_t word, char *m, size_t s)
+int errbuffer_get_messagestr(const uint32_t word, const char *when, char *m, size_t s)
 {
   uint16_t errcode = EBUF_ERRCODE(word);
   uint16_t errdata = EBUF_DATA(word);
@@ -204,8 +204,10 @@ int errbuffer_get_messagestr(const uint32_t word, char *m, size_t s)
     return clamp_copied(
         snprintf(m, s, "\r\n\t%s %d (word %d)", " Invalid error code:", errcode, (int)word), s);
   }
-  int copied = clamp_copied(snprintf(m, s, "\r\n %02u %02u:%02u \t %x %s ", days, hours, minutes,
-                                     realcount, ebuf_errstrings[errcode]),
+  // blank first column, the width of "YYYY-MM-DD HH:MM", when there is no wall-clock time
+  int copied = clamp_copied(snprintf(m, s, "\r\n %16s  %02u %02u:%02u \t %x %s ",
+                                     when != NULL ? when : "", days, hours, minutes, realcount,
+                                     ebuf_errstrings[errcode]),
                             s);
   // append to m, keeping copied within [0, s] so the next call stays in bounds
 #define ERRBUF_APPEND(...) \
