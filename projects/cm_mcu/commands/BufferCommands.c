@@ -71,7 +71,9 @@ BaseType_t errbuff_out(int argc, char **argv, char *m)
     uint16_t up = xTaskGetTickCount() * portTICK_PERIOD_MS / 60000;
     copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Uptime:       %02u %02u:%02u\r\n",
                        up / 1440, up / 60 % 24, up % 60);
-    copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Entries in EEPROM buffer:\r\n");
+    // column headings, laid out like the entry lines in errbuffer_get_messagestr()
+    copied += snprintf(m + copied, SCRATCH_SIZE - copied, " %-16s  %-8s \t %s %s", "Date/time",
+                       "Uptime", "Cnt", "Message");
   }
   // time reference state, rebuilt from the oldest entry on every call
   bool have_ref = false;
