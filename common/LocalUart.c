@@ -40,21 +40,12 @@ void UART0Init(uint32_t ui32SysClock)
   UARTInitCommon(SYSCTL_PERIPH_UART0, UART0_BASE, INT_UART0, ui32SysClock, true);
 }
 
-void UART1Init(uint32_t ui32SysClock)
-{
-  UARTInitCommon(SYSCTL_PERIPH_UART1, UART1_BASE, INT_UART1, ui32SysClock, true);
-}
-
-// UART4 is the front panel in REV1, TX-only ZynqMon output in REV2/3.
-// No RX interrupt handler is installed in REV2/3, so RX interrupts must not
-// be enabled there or any received character would call IntDefaultHandler.
+// UART4 is TX-only ZynqMon output.
+// No RX interrupt handler is installed, so RX interrupts must not
+// be enabled or any received character would call IntDefaultHandler.
 void UART4Init(uint32_t ui32SysClock)
 {
-#ifdef REV1
-  UARTInitCommon(SYSCTL_PERIPH_UART4, UART4_BASE, INT_UART4, ui32SysClock, true);
-#else
   UARTInitCommon(SYSCTL_PERIPH_UART4, UART4_BASE, INT_UART4, ui32SysClock, false);
-#endif
 }
 
 void UART7Init(uint32_t ui32SysClock)

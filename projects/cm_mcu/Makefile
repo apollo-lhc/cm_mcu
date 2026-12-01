@@ -31,15 +31,15 @@ ifdef REV2
 CFLAGS += -DREV2
 endif 
 ifdef REV1
-CFLAGS += -DREV1
+$(error "REV1 is no longer supported")
 endif 
 ifdef REV3
 CFLAGS += -DREV3
 endif
-# make sure only one of REV1, REV2, REV3 is defined
-ifeq ($(words $(REV1) $(REV2) $(REV3)),0)
+# make sure only one of REV2, REV3 is defined
+ifeq ($(words $(REV2) $(REV3)),0)
 $(error "No Revision defined")
-else ifneq ($(words $(REV1) $(REV2) $(REV3)),1)
+else ifneq ($(words $(REV2) $(REV3)),1)
 $(error "Multiple Revisions defined (cm_mcu)")
 endif
 
@@ -170,11 +170,7 @@ ${COMPILER}/MonitorTaskI2C.o ${COMPILER}/MonUtils.o ${COMPILER}/log.o: CFLAGS +=
 # Rules for building the project
 #
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/cm_mcu.o
-ifdef REV1
-${COMPILER}/cm_mcu.axf: ${COMPILER}/pinout_rev1.o
-else ifneq "$(or $(REV3), $(REV2))" ""
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/pinout_rev2.o
-endif 
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/pinsel.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/i2c_reg.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/LocalUart.o
@@ -182,7 +178,6 @@ ${COMPILER}/cm_mcu.axf: ${COMPILER}/utils.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/smbus.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/log.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/clocksynth.o
-${COMPILER}/cm_mcu.axf: ${COMPILER}/softuart.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/smbus_units.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/smbus_helper.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/power_ctl.o
@@ -220,10 +215,8 @@ ${COMPILER}/cm_mcu.axf: ${COMPILER}/AlarmCommands.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/ClockCommands.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/FPGACommands.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/ZynqCommands.o
-ifndef REV1 
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/FPGAUtils.o
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/MCU_Reg.o
-endif
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/startup_${COMPILER}.o
 ## FreeRTOS
 ${COMPILER}/cm_mcu.axf: ${COMPILER}/tasks.o

@@ -152,7 +152,6 @@ BaseType_t set_mcu_id(int argc, char **argv, char *m)
   return pdFALSE;
 }
 
-#if defined(REV2) || defined(REV3)
 BaseType_t jtag_sm_ctl(int argc, char **argv, char *m)
 {
   int copied = 0;
@@ -272,7 +271,6 @@ BaseType_t time_ctl(int argc, char **argv, char *m)
   }
   return pdFALSE;
 }
-#endif // Rev2
 
 BaseType_t gpio_ctl(int argc, char **argv, char *m)
 {
@@ -290,11 +288,7 @@ BaseType_t gpio_ctl(int argc, char **argv, char *m)
     port = GPIO_PORT##PPORT##_BASE;                  \
     pin = GPIO_PIN_##LOCALPIN;                       \
   }
-#ifdef REV1
-#include "common/gpio_pins_rev1.def"
-#elif defined(REV2) || defined(REV3)
 #include "common/gpio_pins_rev2.def"
-#endif
   // X-Macro end
   // ensure we found a match
   if (pin == -1 || port == -1) {
@@ -341,7 +335,6 @@ BaseType_t gpio_ctl(int argc, char **argv, char *m)
   return pdFALSE;
 }
 
-#if defined(REV2) || defined(REV3)
 // interface to 3.8 V
 // interface: v38 on|off 1|2
 BaseType_t v38_ctl(int argc, char **argv, char *m)
@@ -369,4 +362,3 @@ BaseType_t v38_ctl(int argc, char **argv, char *m)
            turnOn == true ? "on" : "off", whichFF);
   return pdFALSE;
 }
-#endif // REV2

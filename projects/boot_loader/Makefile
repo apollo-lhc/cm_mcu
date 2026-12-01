@@ -23,15 +23,15 @@ ifdef REV2
 CFLAGS += -DREV2
 endif 
 ifdef REV1
-CFLAGS += -DREV1
+$(error "REV1 is no longer supported")
 endif 
 ifdef REV3
 CFLAGS += -DREV3
 endif 
-# make sure only one of REV1, REV2, REV3 is defined
-ifeq ($(words $(REV1) $(REV2) $(REV3)),0)
+# make sure only one of REV2, REV3 is defined
+ifeq ($(words $(REV2) $(REV3)),0)
 $(error "No Revision defined")
-else ifneq ($(words $(REV1) $(REV2) $(REV3)),1)
+else ifneq ($(words $(REV2) $(REV3)),1)
 $(error "Multiple Revisions defined")
 endif
 

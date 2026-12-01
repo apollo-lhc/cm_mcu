@@ -56,9 +56,6 @@ void Print(const char *str)
 {
   xSemaphoreTake(xUARTMutex, portMAX_DELAY);
   {
-#ifdef REV1
-    UARTPrint(FP_UART, str);
-#endif // REV1
     UARTPrint(ZQ_UART, str);
   }
   xSemaphoreGive(xUARTMutex);
@@ -102,16 +99,11 @@ void SystemInitInterrupts(void)
 {
   // Set up the UARTs for the CLI
   // this also sets up the interrupts
-#if defined(REV1)
-  UART1Init(g_ui32SysClock); // ZYNQ UART
-  cli_uart_ready = true;
-#elif defined(REV2) || defined(REV3)
   UART0Init(g_ui32SysClock); // ZYNQ UART unidirectiona, push mon data to Zynq
   cli_uart_ready = true;
   UART7Init(g_ui32SysClock); // non-CLI command interface to Zynq.
 
-#endif
-  UART4Init(g_ui32SysClock); // front panel UART in Rev1 and Zynq comms in Rev2
+  UART4Init(g_ui32SysClock); // Zynq comms
 
   // initialize the ADCs.
   ROM_SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0);
@@ -138,11 +130,7 @@ void SystemInitInterrupts(void)
   initI2C2(g_ui32SysClock); // controller for clocks
   initI2C3(g_ui32SysClock); // controller for V (F2) optics
   initI2C4(g_ui32SysClock); // controller for K (F1) optics
-#if defined(REV1)
-  initI2C6(g_ui32SysClock); // controller for FPGAs
-#elif defined(REV2) || defined(REV3)
   initI2C5(g_ui32SysClock); // controller for FPGAs
-#endif
 
   // smbus
   // Initialize the master SMBus port.
@@ -151,21 +139,13 @@ void SystemInitInterrupts(void)
   SMBusMasterInit(&g_sMaster2, I2C2_BASE, g_ui32SysClock);
   SMBusMasterInit(&g_sMaster3, I2C3_BASE, g_ui32SysClock);
   SMBusMasterInit(&g_sMaster4, I2C4_BASE, g_ui32SysClock);
-#if defined(REV1)
-  SMBusMasterInit(&g_sMaster6, I2C6_BASE, g_ui32SysClock);
-#elif defined(REV2) || defined(REV3)
   SMBusMasterInit(&g_sMaster5, I2C5_BASE, g_ui32SysClock);
-#endif
   // FreeRTOS insists that the priority of interrupts be set up like this.
   ROM_IntPrioritySet(INT_I2C1, configKERNEL_INTERRUPT_PRIORITY);
   ROM_IntPrioritySet(INT_I2C2, configKERNEL_INTERRUPT_PRIORITY);
   ROM_IntPrioritySet(INT_I2C3, configKERNEL_INTERRUPT_PRIORITY);
   ROM_IntPrioritySet(INT_I2C4, configKERNEL_INTERRUPT_PRIORITY);
-#if defined(REV1)
-  ROM_IntPrioritySet(INT_I2C6, configKERNEL_INTERRUPT_PRIORITY);
-#elif defined(REV2) || defined(REV3)
   ROM_IntPrioritySet(INT_I2C5, configKERNEL_INTERRUPT_PRIORITY);
-#endif
   //
   // Enable I2C master interrupts.
   //
@@ -173,11 +153,7 @@ void SystemInitInterrupts(void)
   SMBusMasterIntEnable(&g_sMaster2);
   SMBusMasterIntEnable(&g_sMaster3);
   SMBusMasterIntEnable(&g_sMaster4);
-#if defined(REV1)
-  SMBusMasterIntEnable(&g_sMaster6);
-#elif defined(REV2) || defined(REV3)
   SMBusMasterIntEnable(&g_sMaster5);
-#endif
 
   //
   // Enable processor interrupts.
@@ -186,10 +162,8 @@ void SystemInitInterrupts(void)
 
   setupActiveLowPins();
 
-#if defined(REV2) || defined(REV3)
   // RTC in the Hibernation module
   InitRTC();
-#endif // REV2
 
   // SYSTICK timer -- this is already enabled in the portable layer
   return;
@@ -198,11 +172,7 @@ void SystemInitInterrupts(void)
 volatile uint32_t g_ui32SysTickCount;
 
 CommandLineTaskArgs_t cli_uart;
-#ifdef REV1
-CommandLineTaskArgs_t cli_uart4;
-#else  // REV2 or REV3
 ProgComTaskArgs_t progcom_uart;
-#endif // REV1
 
 void ShortDelay(void)
 {
@@ -243,26 +213,12 @@ __attribute__((noreturn)) int main(void)
 
   dcdc_args.xSem = i2c1_sem;
   fpga_args.xSem = i2c5_sem;
-#if defined(REV2) || defined(REV3)
   ff_f1_args.xSem = i2c4_sem;
   ff_f2_args.xSem = i2c3_sem;
   clk_args.xSem = i2c2_sem;
-#endif // REV2 or 3
   //  Create the stream buffers that sends data from the interrupt to the
   //  task, and create the task.
-#ifdef REV1
-  // There are two buffers for the two CLIs (front panel and Zynq)
-  xUART4StreamBuffer = xStreamBufferCreate(128, // length of stream buffer in bytes
-                                           1);  // number of items before a trigger is sent
-  cli_uart4.uart_base = FP_UART;
-  cli_uart4.UartStreamBuffer = xUART4StreamBuffer;
-  cli_uart4.stack_size = 4096U;
-  xUART1StreamBuffer = xStreamBufferCreate(128, // length of stream buffer in bytes
-                                           1);  // number of items before a trigger is sent
-  cli_uart.uart_base = ZQ_UART;
-  cli_uart.UartStreamBuffer = xUART1StreamBuffer;
-#elif defined(REV2) || defined(REV3)
-  // There is one buffer for the CLI (shared front panel and Zynq)
+  // There is one buffer for the CLI
   xUART0StreamBuffer = xStreamBufferCreate(128, // length of stream buffer in bytes
                                            1);  // number of items before a trigger is sent
 
@@ -276,7 +232,6 @@ __attribute__((noreturn)) int main(void)
   progcom_uart.uart_base = ZC_UART;
   progcom_uart.UartStreamBuffer = xUART7StreamBuffer;
   progcom_uart.stack_size = 4096U;
-#endif // REV1
 
   // clear the various buffers
   for (int i = 0; i < dcdc_args.n_values; ++i)
@@ -288,16 +243,11 @@ __attribute__((noreturn)) int main(void)
   xTaskCreate(PowerSupplyTask, "POW", 384, NULL, tskIDLE_PRIORITY + 4, &zm_stack_tasks[ZM_STACK_POW]);
   xTaskCreate(LedTask, "LED", 128, NULL, tskIDLE_PRIORITY + 2, &zm_stack_tasks[ZM_STACK_LED]);
   xTaskCreate(vCommandLineTask, "CLIZY", 512, &cli_uart, tskIDLE_PRIORITY + 3, &zm_stack_tasks[ZM_STACK_CLIZY]);
-#ifdef REV1
-  xTaskCreate(vCommandLineTask, "CLIFP", 384, &cli_uart4, tskIDLE_PRIORITY + 3, NULL);
-#endif // REV1
   xTaskCreate(ADCMonitorTask, "ADC", 192, NULL, tskIDLE_PRIORITY + 3, &zm_stack_tasks[ZM_STACK_ADC]);
 
-#if defined(REV2) || defined(REV3)
   xTaskCreate(MonitorTaskI2C, ff_f1_args.name, 384, &ff_f1_args, tskIDLE_PRIORITY + 3, &zm_stack_tasks[ZM_STACK_FF_F1]);
   xTaskCreate(MonitorTaskI2C, ff_f2_args.name, 384, &ff_f2_args, tskIDLE_PRIORITY + 3, &zm_stack_tasks[ZM_STACK_FF_F2]);
   xTaskCreate(MonitorTaskI2C, clk_args.name, 384, &clk_args, tskIDLE_PRIORITY + 3, &zm_stack_tasks[ZM_STACK_CLK]);
-#endif // REV2
   xTaskCreate(MonitorTask, dcdc_args.name, 384, &dcdc_args, tskIDLE_PRIORITY + 3, &zm_stack_tasks[ZM_STACK_PSMON]);
   xTaskCreate(MonitorTask, fpga_args.name, 384, &fpga_args, tskIDLE_PRIORITY + 3, &zm_stack_tasks[ZM_STACK_XIMON]);
   xTaskCreate(I2CSlaveTask, "I2CS0", 192, NULL, tskIDLE_PRIORITY + 4, &zm_stack_tasks[ZM_STACK_I2CS0]);
@@ -306,11 +256,9 @@ __attribute__((noreturn)) int main(void)
   xTaskCreate(ZynqMonTask, "ZMON", 192, NULL, tskIDLE_PRIORITY + 1, &zm_stack_tasks[ZM_STACK_ZMON]);
   xTaskCreate(GenericAlarmTask, "TALM", 256, &tempAlarmTask, tskIDLE_PRIORITY + 4, &zm_stack_tasks[ZM_STACK_TALM]);
   xTaskCreate(GenericAlarmTask, "VALM", 256, &voltAlarmTask, tskIDLE_PRIORITY + 4, &zm_stack_tasks[ZM_STACK_VALM]);
-#if defined(REV2) || defined(REV3)
   // created last: if the FreeRTOS heap is exhausted, this non-critical task is
   // the one that fails to start rather than a monitoring or alarm task.
   xTaskCreate(ProgComTask, "PRGCM", 384, &progcom_uart, tskIDLE_PRIORITY + 3, &zm_stack_tasks[ZM_STACK_PRGCM]);
-#endif // REV2 or REV3
   //  xTaskCreate(WatchdogTask, "WATCH", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY, NULL);
 
   // -------------------------------------------------
@@ -347,18 +295,13 @@ __attribute__((noreturn)) int main(void)
   Print("Staring Apollo CM MCU firmware ");
   Print(gitVersion());
 
-#ifdef REV1
-  Print("\r\nRev1 build\r\n");
-#elif defined(REV2)
+#if defined(REV2)
   Print("\r\nRev2 build\r\n");
 #elif defined(REV3)
   Print("\r\nRev3 build\r\n");
 #endif
   Print("\t\t (FreeRTOS scheduler about to start)\r\n");
   Print("Built on " __TIME__ ", " __DATE__ "\r\n");
-#ifdef ECN001
-  Print("Includes ECN001 code mods\r\n");
-#endif // ECN001
   Print("----------------------------\r\n");
 
   // start the scheduler -- this function should not return

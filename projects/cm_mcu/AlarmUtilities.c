@@ -202,15 +202,6 @@ int TempStatus(void)
   }
   currentTemp[DCDC] = dcdcCurrentMax; // update once at end
   retval += evalTempHyst(currentTemp[DCDC] - getAlarmTemperature(DCDC), ALM_STAT_DCDC_OVERTEMP);
-#ifdef REV1
-  // tests below here require the power to be on
-  if (getPowerControlState() != POWER_ON) {
-    // FPGA and Firefly are not evaluated when power is off; clear their latched
-    // warn state so they start fresh when power returns.
-    warnLatch &= ~(ALM_STAT_FPGA_OVERTEMP | ALM_STAT_FIREFLY_OVERTEMP);
-    return retval;
-  }
-#endif // REV1
 
   // FPGA
   // loop over the two FPGAs and take the max temp.
@@ -411,21 +402,12 @@ enum alarm_task_state getVoltAlarmTaskState(void)
 // returns 1 for one warning rail, 2 for two warning rails or one severe rail
 // these flags represent positions into thestruct ADC_Info_t ADCs[] array in
 // the ADCMonitorTask.c
-#ifdef REV1
-#define VALM_BASE_MASK    0x00025U // management powers, e.g. 12V and M3V3
-#define VALM_GEN_MASK     0x0001AU // common powers
-#define VALM_F1_MASK      0xCCC80U // F1-specific
-#define VALM_F2_MASK      0x33340U // F2-specific
-#define VALM_ALL_MASK     (VALM_BASE_MASK | VALM_GEN_MASK | VALM_F1_MASK | VALM_F2_MASK)
-#define VALM_HIGHEST_V_CH 19 // highest channel that contains a voltage, 0 based counting
-#elif defined(REV2) || defined(REV3)
 #define VALM_BASE_MASK    0x003U  // management powers, e.g. 12V and M3V3
 #define VALM_GEN_MASK     0x001CU // common powers
 #define VALM_F1_MASK      0x01E0U // F1-specific
 #define VALM_F2_MASK      0x1E00U // F2-specific
 #define VALM_ALL_MASK     (VALM_BASE_MASK | VALM_GEN_MASK | VALM_F1_MASK | VALM_F2_MASK)
 #define VALM_HIGHEST_V_CH 12 // highest channel that contains a voltage, 0 based counting
-#endif                       // REV2 or 3
 int VoltStatus(void)
 {
 
@@ -500,15 +482,8 @@ int VoltStatus(void)
   // record which rails failed, per group, for the EEPROM error buffer. The shift
   // makes the bits group-relative; the ctz of each mask is a compile-time constant.
   //
-  // This packing is only lossless on REV2/3, where each group mask is contiguous
-  // and at most 5 bits wide once shifted down. On REV1 the F1/F2 masks are
-  // interleaved rather than contiguous, so shifting by ctz leaves a 13-bit value
-  // (0xCCC80 >> 7 == 0x1999) and (0x33340 >> 6 == 0xCCD), and the uint8_t cast
-  // silently drops the high bits: the F1/F2 entries in the error log are partial.
-  // status_V below is unaffected -- it tests the masks directly -- so the alarm
-  // itself is still correct on REV1; only the logged detail is lossy. REV1 is
-  // deprecated, so this is recorded rather than fixed. A fix would need a
-  // bit-gather, not a shift.
+  // This packing is lossless because each group mask is contiguous and at most
+  // 5 bits wide once shifted down.
 #define VALM_GRP(msk) (uint8_t)((ch_alm_mask & (msk)) >> __builtin_ctz(msk))
   currentVoltStatus[GEN] = VALM_GRP(VALM_BASE_MASK | VALM_GEN_MASK);
   currentVoltStatus[FPGA1] = VALM_GRP(VALM_F1_MASK);

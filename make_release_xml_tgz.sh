@@ -10,9 +10,7 @@ trap 'echo "\"${last_command}\" command failed with exit code $?."' ERR
 
 # choose which release this build is for
 REV="3" # default
-if [ "${REV1}" == "1" ]; then
-    REV="1"
-elif [ "${REV2}" == "1" ]; then
+if [ "${REV2}" == "1" ]; then
     REV="2"
 fi
 

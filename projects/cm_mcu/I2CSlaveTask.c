@@ -31,9 +31,7 @@
 //    presumably also set via the task argument.
 // 3. Replace all instances of I2C0_BASE with the appropriate parameter
 
-#if defined(REV1) || defined(REV2) || defined(REV3) // why is this here
-#define SLAVE_I2C_BASE I2C0_BASE
-#endif
+#define SLAVE_I2C_BASE     I2C0_BASE
 #define I2C0_SLAVE_ADDRESS 0x40
 
 extern uint32_t g_ui32SysClock;
@@ -48,9 +46,7 @@ static uint8_t testreg = 0x0U;
 static uint8_t getSlaveData(uint8_t address)
 {
   uint8_t value = 0x00U;
-#ifndef REV1
   float fvalue = 0.0f;
-#endif // REV1
   switch (address) {
     case 0x0U: // reserved
       value = testreg;
@@ -59,9 +55,6 @@ static uint8_t getSlaveData(uint8_t address)
       value = (uint8_t)(getADCvalue(20) + 0.5f); // always valid
       break;
     case 0x12U: // FPGA F2 temp
-#ifdef REV1
-      value = 0xFFU; // diode measurement not implemented in Rev1
-#else                // not REV1
       fvalue = getADCvalue(ADC_INFO_F2_TEMP_ENTRY);
       if (fvalue <= 0.0f || fvalue > 150.0f) {
         value = 0xFFU; // invalid value
@@ -69,12 +62,8 @@ static uint8_t getSlaveData(uint8_t address)
       else {
         value = (uint8_t)(fvalue + 0.5f);
       }
-#endif               // REV1
       break;
     case 0x14U: // FPGA F1 temp
-#ifdef REV1
-      value = 0xFFU; // diode measurement not implemented in Rev1
-#else                // not REV1
       fvalue = getADCvalue(ADC_INFO_F1_TEMP_ENTRY);
       if (fvalue <= 0.0f || fvalue > 150.0f) {
         value = 0xFFU; // invalid value
@@ -82,7 +71,6 @@ static uint8_t getSlaveData(uint8_t address)
       else {
         value = (uint8_t)(fvalue + 0.5f);
       }
-#endif               // REV1
       break;
     case 0x16U: // hottest FF temp
     {

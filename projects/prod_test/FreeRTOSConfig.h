@@ -166,9 +166,6 @@ header file. */
 #define ZQ_UART UART0_BASE // single UART in Rev 2
 
 #define SYSTEM_STACK_SIZE 128
-#ifndef NO_ECN001
-#define ECN001
-#endif // NO_ECN001
 
 #define pdTICKS_TO_MS(xTicks) ((TickType_t)(xTicks) * (1000u / configTICK_RATE_HZ))
 #define pdTICKS_TO_S(xTicks)  ((TickType_t)(xTicks) / configTICK_RATE_HZ)

@@ -47,10 +47,9 @@ extern tSMBus g_sMaster2;
 extern tSMBus g_sMaster3;
 extern tSMBus g_sMaster4;
 extern tSMBus g_sMaster5;
-extern tSMBus g_sMaster6;
 
-tSMBus *const pSMBus[10] = {NULL, &g_sMaster1, &g_sMaster2, &g_sMaster3, &g_sMaster4, &g_sMaster5, &g_sMaster6, NULL, NULL, NULL};
-volatile tSMBusStatus *const eStatus[10] = {NULL, &eStatus1, &eStatus2, &eStatus3, &eStatus4, &eStatus5, &eStatus6, NULL, NULL, NULL};
+tSMBus *const pSMBus[10] = {NULL, &g_sMaster1, &g_sMaster2, &g_sMaster3, &g_sMaster4, &g_sMaster5, NULL, NULL, NULL, NULL};
+volatile tSMBusStatus *const eStatus[10] = {NULL, &eStatus1, &eStatus2, &eStatus3, &eStatus4, &eStatus5, NULL, NULL, NULL, NULL};
 
 // MAX_BYTES_ADDR and MAX_BYTES are defined in I2CCommunication.h so the CLI
 // handlers can validate against the same bounds.
@@ -63,7 +62,7 @@ volatile tSMBusStatus *const eStatus[10] = {NULL, &eStatus1, &eStatus2, &eStatus
 //
 // OWNERSHIP CONTRACT: these buffers are shared by every caller of a given bus and are NOT
 // internally locked. They are safe ONLY because each bus is serialized by its own mutex
-// (i2c1_sem..i2c6_sem) and the caller is required to hold that mutex across the whole
+// (i2c1_sem..i2c5_sem) and the caller is required to hold that mutex across the whole
 // transaction sequence. If two callers touch the same bus without that mutex (e.g. the
 // deliberately semaphore-free CLI exploration helpers -- readFFpresentSignals(false),
 // ff_present -- running concurrently with a MonitorTaskI2C on the same bus), they race on
@@ -385,11 +384,11 @@ int apollo_i2c_ctl_block_r(uint8_t device, uint8_t address, uint8_t command, uin
   return r;
 }
 
-// for PMBUS commands. Returns the I2C bus/device index (1-6) for a given
+// for PMBUS commands. Returns the I2C bus/device index (1-5) for a given
 // SMBus controller pointer, or 0 if not found.
 uint8_t smbus_get_device_index(tSMBus *smbus)
 {
-  for (int i = 1; i <= 6; i++) {
+  for (int i = 1; i <= 5; i++) {
     if (pSMBus[i] == smbus) {
       return i;
     }
@@ -457,13 +456,8 @@ int apollo_i2c_bus_reset(uint8_t device, struct i2c_recover_info *info)
   // indexed like pSMBus[]; 0 = not a master bus on this revision
   static const uint32_t periph_tab[7] = {0, SYSCTL_PERIPH_I2C1, SYSCTL_PERIPH_I2C2, SYSCTL_PERIPH_I2C3,
                                          SYSCTL_PERIPH_I2C4,
-#ifdef REV1
-                                         0, SYSCTL_PERIPH_I2C6};
-  static const uint32_t irq_tab[7] = {0, INT_I2C1, INT_I2C2, INT_I2C3, INT_I2C4, 0, INT_I2C6};
-#else
                                          SYSCTL_PERIPH_I2C5, 0};
   static const uint32_t irq_tab[7] = {0, INT_I2C1, INT_I2C2, INT_I2C3, INT_I2C4, INT_I2C5, 0};
-#endif
   if (device >= 7 || irq_tab[device] == 0) {
     info->pre = info->post = info->nclocks = 0;
     info->status = I2C_RECOVER_BAD_BUS;

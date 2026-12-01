@@ -229,7 +229,6 @@ void initI2C4(const uint32_t sysclockfreq)
   write_gpio_pin(_F1_OPTICS_I2C_RESET, 0x1); // active low
 }
 
-#if defined(REV2) || defined(REV3)
 // I2C controller 5 is for FPGAs on the CM
 void initI2C5(const uint32_t sysclockfreq)
 {
@@ -270,48 +269,6 @@ void initI2C5(const uint32_t sysclockfreq)
   ;
   write_gpio_pin(_FPGA_I2C_RESET, 0x1); // active low
 }
-#elif defined(REV1)
-// I2C controller 6 is for FPGAs on the CM
-void initI2C6(const uint32_t sysclockfreq)
-{
-  // enable I2C module 3
-  MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_I2C6);
-  //
-  // Wait for the I2C6 module to be ready.
-  //
-  while (!MAP_SysCtlPeripheralReady(SYSCTL_PERIPH_I2C6)) {
-  }
-
-  // Stop the Clock, Reset and Enable I2C Module
-  // in Master Function
-  //
-  MAP_SysCtlPeripheralDisable(SYSCTL_PERIPH_I2C6);
-  MAP_SysCtlPeripheralReset(SYSCTL_PERIPH_I2C6);
-  MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_I2C6);
-
-  while (!MAP_SysCtlPeripheralReady(SYSCTL_PERIPH_I2C6))
-    ;
-
-  // Enable and initialize the I2C master module.  Use the system clock for
-  // the I2C6 module.  The last parameter sets the I2C data transfer rate.
-  // If false the data rate is set to 100kbps and if true the data rate will
-  // be set to 400kbps.
-  MAP_I2CMasterInitExpClk(I2C6_BASE, sysclockfreq, false);
-  while (!MAP_SysCtlPeripheralReady(SYSCTL_PERIPH_I2C6))
-    ;
-
-  // clear I2C FIFOs
-  // HWREG(I2C6_BASE + I2C_0_FIFOCTL) = 80008000;
-  MAP_I2CRxFIFOFlush(I2C6_BASE);
-  MAP_I2CTxFIFOFlush(I2C6_BASE);
-
-  // toggle relevant reset
-  write_gpio_pin(_FPGA_I2C_RESET, 0x0); // active low
-  MAP_SysCtlDelay(sysclockfreq / 10);
-  ;
-  write_gpio_pin(_FPGA_I2C_RESET, 0x1); // active low
-}
-#endif
 
 // ---------------------------------------------------------------------------
 // I2C bus recovery (I2C spec UM10204 3.1.16 "Bus clear").
@@ -334,19 +291,14 @@ struct i2c_recover_pins_t {
   uint32_t sda_cfg;
 };
 
-// indexed by bus number; pin assignments as in pinout_rev1.c / pinout_rev2.c
+// indexed by bus number; pin assignments as in pinout_rev2.c
 static const struct i2c_recover_pins_t i2c_recover_pins[] = {
     {0, 0, 0, 0, 0, 0}, // bus 0 is the I2C slave, not recoverable from here
     {I2C1_BASE, GPIO_PORTG_BASE, GPIO_PIN_0, GPIO_PIN_1, GPIO_PG0_I2C1SCL, GPIO_PG1_I2C1SDA},
     {I2C2_BASE, GPIO_PORTG_BASE, GPIO_PIN_2, GPIO_PIN_3, GPIO_PG2_I2C2SCL, GPIO_PG3_I2C2SDA},
     {I2C3_BASE, GPIO_PORTG_BASE, GPIO_PIN_4, GPIO_PIN_5, GPIO_PG4_I2C3SCL, GPIO_PG5_I2C3SDA},
     {I2C4_BASE, GPIO_PORTG_BASE, GPIO_PIN_6, GPIO_PIN_7, GPIO_PG6_I2C4SCL, GPIO_PG7_I2C4SDA},
-#ifdef REV1
-    {0, 0, 0, 0, 0, 0}, // bus 5 unused on REV1
-    {I2C6_BASE, GPIO_PORTA_BASE, GPIO_PIN_6, GPIO_PIN_7, GPIO_PA6_I2C6SCL, GPIO_PA7_I2C6SDA},
-#else
     {I2C5_BASE, GPIO_PORTB_BASE, GPIO_PIN_0, GPIO_PIN_1, GPIO_PB0_I2C5SCL, GPIO_PB1_I2C5SDA},
-#endif
 };
 #define N_RECOVER_BUSES (sizeof(i2c_recover_pins) / sizeof(i2c_recover_pins[0]))
 

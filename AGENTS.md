@@ -6,7 +6,7 @@ Bare-metal firmware for **TI Tiva TM4C1290NCPDT** (ARM Cortex-M4F, 40 MHz). Mana
 
 **Don'ts:** Never commit or format code — user handles both.
 
-**Hardware Revisions:** Exactly one of `REV1`, `REV2`, `REV3` must be defined (default `REV3=1`). Drives pin maps, I2C bus assignments (I2C6 for FPGA on REV1, I2C5 on REV2/3), UART, ADC mappings, Firefly/clock counts.
+**Hardware Revisions:** Exactly one of `REV2`, `REV3` must be defined (default `REV3=1`); REV1 support was removed. Drives Firefly part populations and clock-chip identities.
 
 **Build:**
 ```bash
@@ -24,7 +24,7 @@ i2c_arm_notify_slot(device); r = SMBusMasterXxx(...);
 if (r == SMBUS_OK) { i2c_wait_for_transfer(device); r = *eStatus[device]; }
 else { TaskNotifySMBus[device] = NULL; }
 ```
-Static scratch buffers (`i2c_txbuf`/`i2c_rxbuf` in `I2CCommunication.c`) prevent use-after-return. Per-bus mutexes (`i2c1_sem`...`i2c6_sem`) required for transactions. CLI commands (`i2cr`, `i2cw`, `i2c_scan`) skip semaphores; use `sem_ctl <bus> take/release` for manual locking.
+Static scratch buffers (`i2c_txbuf`/`i2c_rxbuf` in `I2CCommunication.c`) prevent use-after-return. Per-bus mutexes (`i2c1_sem`...`i2c5_sem`) required for transactions. CLI commands (`i2cr`, `i2cw`, `i2c_scan`) skip semaphores; use `sem_ctl <bus> take/release` for manual locking.
 
 ## EEPROM
 
@@ -74,7 +74,7 @@ Priorities: 4 = critical (PowerSupply, I2CSlave, Init, ZynqMon, Alarm), 3 = moni
 
 **Main Tasks:** InitTask (one-shot), EEPROMTask (queue), GenericAlarmTask (1s), CommandLineTask (event), PowerSupplyTask (25ms), MonitorTask (10ms/read, 250ms sweep period), MonitorTaskI2C (250ms sweep period), ADCMonitorTask (1s), ZynqMonTask (5s), I2CSlaveTask (event), LedTask (250ms), WatchdogTask (1s).
 
-**I2C Buses:** I2C0=Slave(0x40), I2C1=DCDC, I2C2=Clocks, I2C3=F2 Firefly, I2C4=F1 Firefly, I2C5=FPGA(REV2/3), I2C6=FPGA(REV1).
+**I2C Buses:** I2C0=Slave(0x40), I2C1=DCDC, I2C2=Clocks, I2C3=F2 Firefly, I2C4=F1 Firefly, I2C5=FPGA.
 
 **Power FSM:** `POWER_INIT → POWER_OFF → POWER_CONFIG → POWER_L1ON → ... → POWER_L6ON → POWER_ON → POWER_DOWN → POWER_OFF`. A supply failure, TEMP_ALARM or init failure goes to `POWER_FAILURE`, which returns to `POWER_OFF` once cleared. `POWER_CONFIG` runs `LGA80D_init()` on every power-up; a failure latches `POWER_FAILURE`.
 
@@ -87,7 +87,7 @@ From YAML in `sm_cm_config/data`: `ZynqMon_addresses.c/.h` (PL_MEM_CM_rev*.yml),
 **Pre-PR:**
 ```bash
 git submodule update --init --recursive && make clean
-make -j DEBUG=1 REV1=1 && make clean && make -j DEBUG=1 REV2=1 && make clean
+make -j DEBUG=1 REV2=1 && make clean
 make -j DEBUG=1 REV3=1 && make format
 ```
 **Full matrix:** `./build_all.sh` (all revisions, GCC+Clang, format). CI: GitHub Actions builds all revisions (GCC debug/release, Clang), clang-format lint, release binaries on tags.

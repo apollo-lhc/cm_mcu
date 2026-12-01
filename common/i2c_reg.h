@@ -16,13 +16,12 @@
 // This array helps us simplify the use of different I2C devices in the board.
 extern const uint32_t I2C_BASE[];
 
-void initI2C0(const uint32_t sysclockfreq); // EEPROM(Rev1) + I2C slave for master
+void initI2C0(const uint32_t sysclockfreq); // I2C slave for master
 void initI2C1(const uint32_t sysclockfreq); // power supply I2C bus
 void initI2C2(const uint32_t sysclockfreq); // EEPROM(Rev2) + clocks   I2C bus
 void initI2C3(const uint32_t sysclockfreq); // F2 optics I2C bus
 void initI2C4(const uint32_t sysclockfreq); // F1 optics I2C bus
 void initI2C5(const uint32_t sysclockfreq); // FPGA     I2C bus (Rev2)
-void initI2C6(const uint32_t sysclockfreq); // FPGA     I2C bus (Rev1)
 
 // write to an i2c register
 bool writeI2Creg(uint32_t i2cbase, uint8_t ui8Addr, uint8_t ui8Reg, uint8_t *Data,
@@ -40,7 +39,7 @@ bool readI2C(const uint32_t i2cbase, const uint8_t ui8Addr, uint8_t *Data,
              const uint8_t ui8ByteCount);
 
 // I2C bus recovery: bit-bang 9 SCL clocks (up to 16 while SDA is low), then a
-// STOP, then hand the pins back to the I2C controller. Buses 1-6 only (bus 0 is
+// STOP, then hand the pins back to the I2C controller. Buses 1-5 only (bus 0 is
 // our slave port). Does not reset the controller or touch interrupts; the caller
 // does that, and must own the bus.
 enum i2c_recover_status {

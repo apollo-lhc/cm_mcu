@@ -19,7 +19,6 @@ extern SemaphoreHandle_t i2c2_sem;
 extern SemaphoreHandle_t i2c3_sem;
 extern SemaphoreHandle_t i2c4_sem;
 extern SemaphoreHandle_t i2c5_sem;
-extern SemaphoreHandle_t i2c6_sem;
 
 // semaphore for the log_XXX functions
 extern SemaphoreHandle_t log_sem;

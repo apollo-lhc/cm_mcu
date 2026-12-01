@@ -79,7 +79,6 @@ BaseType_t fpga_ctl(int argc, char **argv, char *m)
 }
 
 // This command takes 1 argument, either f1 or f2
-#if defined(REV2) || defined(REV3)
 BaseType_t fpga_flash(int argc, char **argv, char *m)
 {
   const TickType_t kDELAY = pdMS_TO_TICKS(10) + 1; // >= 10 ms: vTaskDelay(n) can return up to a tick early
@@ -105,7 +104,6 @@ BaseType_t fpga_flash(int argc, char **argv, char *m)
   snprintf(m, SCRATCH_SIZE, "%s programmed via flash\r\n", which);
   return pdFALSE;
 }
-#endif
 
 // This command takes 1 argument, either f1 or f2
 BaseType_t fpga_reset(int argc, char **argv, char *m)

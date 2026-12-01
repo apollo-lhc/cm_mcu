@@ -65,7 +65,6 @@ c_cpp_properties.json
 /.metadata/
 projects/cm_mcu/ZynqMon_addresses.c
 projects/cm_mcu/ZynqMon_addresses.h
-PL_MEM_CM_rev1.xml
 PL_MEM_CM_rev2.xml
 projects/cm_mcu/MonI2C_addresses.c
 projects/cm_mcu/MonI2C_addresses.h

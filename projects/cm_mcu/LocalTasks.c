@@ -31,70 +31,7 @@
 #include "common/power_ctl.h"
 #include "common/utils.h"
 
-#ifdef REV1
-// -------------------------------------------------
-//
-// REV 1
-//
-// -------------------------------------------------
-
-const struct dev_moni2c_addr_t ff_moni2c_addrs[NFIREFLIES] = {
-    {"K01  12 Tx GTH", FF_I2CMUX_1_ADDR, 0, 0x50}, //
-    {"K01  12 Rx GTH", FF_I2CMUX_1_ADDR, 1, 0x54}, //
-    {"K02  12 Tx GTH", FF_I2CMUX_1_ADDR, 2, 0x50}, //
-    {"K02  12 Rx GTH", FF_I2CMUX_1_ADDR, 3, 0x54}, //
-    {"K03  12 Tx GTH", FF_I2CMUX_1_ADDR, 4, 0x50}, //
-    {"K03  12 Rx GTH", FF_I2CMUX_1_ADDR, 5, 0x54}, //
-    {"K04 4 XCVR GTY", FF_I2CMUX_2_ADDR, 0, 0x50}, //
-    {"K05 4 XCVR GTY", FF_I2CMUX_2_ADDR, 1, 0x50}, //
-    {"K06 4 XCVR GTY", FF_I2CMUX_2_ADDR, 2, 0x50}, //
-    {"K07  12 Tx GTY", FF_I2CMUX_2_ADDR, 3, 0x50}, //
-    {"K07  12 Rx GTY", FF_I2CMUX_2_ADDR, 4, 0x54}, //
-    {"V01 4 XCVR GTY", FF_I2CMUX_1_ADDR, 0, 0x50}, //
-    {"V02 4 XCVR GTY", FF_I2CMUX_1_ADDR, 1, 0x50}, //
-    {"V03 4 XCVR GTY", FF_I2CMUX_1_ADDR, 2, 0x50}, //
-    {"V04 4 XCVR GTY", FF_I2CMUX_1_ADDR, 3, 0x50}, //
-    {"V05 4 XCVR GTY", FF_I2CMUX_1_ADDR, 4, 0x50}, //
-    {"V06 4 XCVR GTY", FF_I2CMUX_1_ADDR, 5, 0x50}, //
-    {"V07 4 XCVR GTY", FF_I2CMUX_2_ADDR, 0, 0x50}, //
-    {"V08 4 XCVR GTY", FF_I2CMUX_2_ADDR, 1, 0x50}, //
-    {"V09 4 XCVR GTY", FF_I2CMUX_2_ADDR, 2, 0x50}, //
-    {"V10 4 XCVR GTY", FF_I2CMUX_2_ADDR, 3, 0x50}, //
-    {"V11  12 Tx GTY", FF_I2CMUX_1_ADDR, 6, 0x50}, //
-    {"V11  12 Rx GTY", FF_I2CMUX_1_ADDR, 7, 0x54}, //
-    {"V12  12 Tx GTY", FF_I2CMUX_2_ADDR, 4, 0x50}, //
-    {"V12  12 Rx GTY", FF_I2CMUX_2_ADDR, 5, 0x54}, //
-};
-const struct dev_moni2c_addr_t ff_moni2c_addrs_f1[NFIREFLIES_F1] = {
-    {"K01  12 Tx GTH", FF_I2CMUX_1_ADDR, 0, 0x50}, //
-    {"K01  12 Rx GTH", FF_I2CMUX_1_ADDR, 1, 0x54}, //
-    {"K02  12 Tx GTH", FF_I2CMUX_1_ADDR, 2, 0x50}, //
-    {"K02  12 Rx GTH", FF_I2CMUX_1_ADDR, 3, 0x54}, //
-    {"K03  12 Tx GTH", FF_I2CMUX_1_ADDR, 4, 0x50}, //
-    {"K03  12 Rx GTH", FF_I2CMUX_1_ADDR, 5, 0x54}, //
-    {"K04 4 XCVR GTY", FF_I2CMUX_2_ADDR, 0, 0x50}, //
-    {"K05 4 XCVR GTY", FF_I2CMUX_2_ADDR, 1, 0x50}, //
-    {"K06 4 XCVR GTY", FF_I2CMUX_2_ADDR, 2, 0x50}, //
-    {"K07  12 Tx GTY", FF_I2CMUX_2_ADDR, 3, 0x50}, //
-    {"K07  12 Rx GTY", FF_I2CMUX_2_ADDR, 4, 0x54}, //
-};
-const struct dev_moni2c_addr_t ff_moni2c_addrs_f2[NFIREFLIES_F2] = {
-    {"V01 4 XCVR GTY", FF_I2CMUX_1_ADDR, 0, 0x50}, //
-    {"V02 4 XCVR GTY", FF_I2CMUX_1_ADDR, 1, 0x50}, //
-    {"V03 4 XCVR GTY", FF_I2CMUX_1_ADDR, 2, 0x50}, //
-    {"V04 4 XCVR GTY", FF_I2CMUX_1_ADDR, 3, 0x50}, //
-    {"V05 4 XCVR GTY", FF_I2CMUX_1_ADDR, 4, 0x50}, //
-    {"V06 4 XCVR GTY", FF_I2CMUX_1_ADDR, 5, 0x50}, //
-    {"V07 4 XCVR GTY", FF_I2CMUX_2_ADDR, 0, 0x50}, //
-    {"V08 4 XCVR GTY", FF_I2CMUX_2_ADDR, 1, 0x50}, //
-    {"V09 4 XCVR GTY", FF_I2CMUX_2_ADDR, 2, 0x50}, //
-    {"V10 4 XCVR GTY", FF_I2CMUX_2_ADDR, 3, 0x50}, //
-    {"V11  12 Tx GTY", FF_I2CMUX_1_ADDR, 6, 0x50}, //
-    {"V11  12 Rx GTY", FF_I2CMUX_1_ADDR, 7, 0x54}, //
-    {"V12  12 Tx GTY", FF_I2CMUX_2_ADDR, 4, 0x50}, //
-    {"V12  12 Rx GTY", FF_I2CMUX_2_ADDR, 5, 0x54}, //
-};
-#elif defined(REV2)
+#if defined(REV2)
 // -------------------------------------------------
 //
 // REV 2
@@ -207,55 +144,6 @@ const struct dev_moni2c_addr_t ff_moni2c_addrs_f2[NFIREFLIES_F2] = {
 #error "Define Revision!"
 #endif
 
-// FFDAQ arguments for monitoring i2c task of 4-channel firefly ports connected to FPGA1
-#ifdef REV1
-struct dev_moni2c_addr_t ffl4_f1_moni2c_addrs[NFIREFLIES_DAQ_F1] = {
-    {"K04 4 XCVR GTY", FF_I2CMUX_2_ADDR, 0, 0x50}, //
-    {"K05 4 XCVR GTY", FF_I2CMUX_2_ADDR, 1, 0x50}, //
-    {"K06 4 XCVR GTY", FF_I2CMUX_2_ADDR, 2, 0x50}, //
-};
-#endif
-
-#ifdef REV1
-struct dev_moni2c_addr_t ffl12_f1_moni2c_addrs[NFIREFLIES_IT_F1] = {
-    {"K01  12 Tx GTH", FF_I2CMUX_1_ADDR, 0, 0x50}, //
-    {"K01  12 Rx GTH", FF_I2CMUX_1_ADDR, 1, 0x54}, //
-    {"K02  12 Tx GTH", FF_I2CMUX_1_ADDR, 2, 0x50}, //
-    {"K02  12 Rx GTH", FF_I2CMUX_1_ADDR, 3, 0x54}, //
-    {"K03  12 Tx GTH", FF_I2CMUX_1_ADDR, 4, 0x50}, //
-    {"K03  12 Rx GTH", FF_I2CMUX_1_ADDR, 5, 0x54}, //
-    {"K07  12 Tx GTY", FF_I2CMUX_2_ADDR, 3, 0x50}, //
-    {"K07  12 Rx GTY", FF_I2CMUX_2_ADDR, 4, 0x54}, //
-};
-#endif
-// FFDAQV arguments for monitoring i2c task of 4-channel firefly ports connected to FPGA2
-#ifdef REV1
-struct dev_moni2c_addr_t ffl4_f2_moni2c_addrs[NFIREFLIES_DAQ_F2] = {
-    {"V01 4 XCVR GTY", FF_I2CMUX_1_ADDR, 0, 0x50}, //
-    {"V02 4 XCVR GTY", FF_I2CMUX_1_ADDR, 1, 0x50}, //
-    {"V03 4 XCVR GTY", FF_I2CMUX_1_ADDR, 2, 0x50}, //
-    {"V04 4 XCVR GTY", FF_I2CMUX_1_ADDR, 3, 0x50}, //
-    {"V05 4 XCVR GTY", FF_I2CMUX_1_ADDR, 4, 0x50}, //
-    {"V06 4 XCVR GTY", FF_I2CMUX_1_ADDR, 5, 0x50}, //
-    {"V07 4 XCVR GTY", FF_I2CMUX_2_ADDR, 0, 0x50}, //
-    {"V08 4 XCVR GTY", FF_I2CMUX_2_ADDR, 1, 0x50}, //
-    {"V09 4 XCVR GTY", FF_I2CMUX_2_ADDR, 2, 0x50}, //
-    {"V10 4 XCVR GTY", FF_I2CMUX_2_ADDR, 3, 0x50}, //
-};
-// #else
-// #error "Define either Rev1 or Rev2"
-#endif
-
-#ifdef REV1
-struct dev_moni2c_addr_t ffl12_f2_moni2c_addrs[NFIREFLIES_IT_F2] = {
-    {"V11  12 Tx GTY", FF_I2CMUX_1_ADDR, 6, 0x50}, //
-    {"V11  12 Rx GTY", FF_I2CMUX_1_ADDR, 7, 0x54}, //
-    {"V12  12 Tx GTY", FF_I2CMUX_2_ADDR, 4, 0x50}, //
-    {"V12  12 Rx GTY", FF_I2CMUX_2_ADDR, 5, 0x54}, //
-};
-#endif
-
-#if defined(REV2) || defined(REV3)
 // Clock arguments for monitoring task
 
 struct clk_program_t clkprog_args[] = {
@@ -265,8 +153,6 @@ struct clk_program_t clkprog_args[] = {
     {"", ""}, //
     {"", ""}, //
 };
-
-#endif
 
 #ifdef REV2
 
@@ -301,26 +187,6 @@ const struct dev_moni2c_addr_t clk_moni2c_addrs[NDEVICES_CLK] = {
 // Note: the I2C address for SL0 is 0x32 and the PMBUS address for SL0 is 0x36.
 // See UG580 table 3-20 and nearby (v1.10.1)
 // Other SLRs are only accessible if explicitly programmed.
-#ifdef REV1
-const struct dev_i2c_addr_t fpga_addrs[] = {
-    {"VU7P", 0x70, 1, 0x36},    // VU7P FPGA SL0
-    {"KU15P", 0x70, 0, 0x36},   // KU15P FPGA
-    {"VU7PSL1", 0x70, 1, 0x34}, // VU7P FPGA SL1
-};
-#define F1F2_NDEVICES 3
-
-const struct dev_i2c_addr_t fpga_addrs_f1only[] = {
-    {"KU15P", 0x70, 0, 0x36},
-};
-#define F1_NDEVICES 1
-
-const struct dev_i2c_addr_t fpga_addrs_f2only[] = {
-    {"VU7P", 0x70, 1, 0x36},    // VU7P FPGA SL0
-    {"VU7PSL1", 0x70, 1, 0x34}, // VU7P FPGA SL1
-};
-#define F2_NDEVICES 2
-
-#elif defined(REV2) || defined(REV3)
 const struct dev_i2c_addr_t fpga_addrs[] = {
     {"F1_0", 0x70, 3, 0x36}, // F1 X0Y0
     {"F1_1", 0x70, 3, 0x34}, // F1 X0Y1
@@ -339,7 +205,7 @@ const struct dev_i2c_addr_t fpga_addrs_f1only[] = {
     {"F1_2", 0x70, 3, 0x47}, // F1 X1Y0
     {"F1_3", 0x70, 3, 0x45}, // F1 X1Y1
 };
-#define F1_NDEVICES   4
+#define F1_NDEVICES 4
 
 const struct dev_i2c_addr_t fpga_addrs_f2only[] = {
     {"F2_0", 0x70, 1, 0x36}, // F2 X0Y0
@@ -347,9 +213,7 @@ const struct dev_i2c_addr_t fpga_addrs_f2only[] = {
     {"F2_2", 0x70, 1, 0x47}, // F2 X1Y0
     {"F2_3", 0x70, 1, 0x45}, // F2 X1Y1
 };
-#define F2_NDEVICES   4
-
-#endif
+#define F2_NDEVICES 4
 
 const struct pm_command_t pm_command_fpga[] = {
     {0x8d, 2, "READ_TEMPERATURE_1", "C",
@@ -370,35 +234,14 @@ struct MonitorTaskArgs_t fpga_args = {
     .n_values =
         FPGA_MON_NVALUES,
     .n_pages = 1,
-#ifdef REV1
-    .smbus = &g_sMaster6,
-    .smbus_status = &eStatus6,
-#elif defined(REV2) || defined(REV3)
     .smbus = &g_sMaster5,
     .smbus_status = &eStatus5,
-#endif
     .xSem = NULL,
     .ignoreNACK = true,
     .requirePower = true,
     .stack_size = 4096U,
 };
-#ifdef REV1
-// Power supply arguments for Monitoring task
-// Supply Address | Voltages | Priority
-// ---------------+----------|-----------
-//       0x40     | 3.3 & 1.8|     2
-//       0x44     | KVCCINT  |     1
-//       0x43     | KVCCINT  |     1
-//       0x46     | VVCCINT  |     1
-//       0x45     | VVCCINT  |     1
-const struct dev_i2c_addr_t pm_addrs_dcdc[N_PM_ADDRS_DCDC] = {
-    {"3V3/1V8", 0x70, 0, 0x40},  // Dual supply 1.8 / 3.3 V
-    {"KVCCINT1", 0x70, 1, 0x44}, // first vccint, KU15P
-    {"KVCCINT2", 0x70, 2, 0x43}, // second vccint, KU15P
-    {"VVCCINT1", 0x70, 3, 0x46}, // first vccint, VU7P
-    {"VVCCINT2", 0x70, 4, 0x45}, // second vccint, VU7P
-};
-#elif defined(REV2) || defined(REV3)
+#if defined(REV2) || defined(REV3)
 // Power supply arguments for Monitoring task
 // Supply Address | Voltages  | Priority
 // ---------------+-----------|-----------
@@ -537,7 +380,6 @@ bool snapreset(const struct dev_i2c_addr_t *add, uint8_t page)
   return ok;
 }
 
-#if defined(REV2) || defined(REV3)
 // ADC channel that monitors the same rail as each LGA80D device/page (order of pm_addrs_dcdc);
 // its target value in ADCMonitorTask.c is the nominal for the VOUT_COMMAND check in LGA80D_init.
 static const char *const vout_adc_names[NSUPPLIES_PS][2] = {
@@ -549,7 +391,6 @@ static const char *const vout_adc_names[NSUPPLIES_PS][2] = {
     {"F1_AVTT", "F1_AVCC"},     // F1AVTT/CC
     {"F2_AVTT", "F2_AVCC"},     // F2AVTT/CC
 };
-#endif // REV2 || REV3
 
 // how long to wait for the power-goods of one priority level to drop after its enables go low
 #define PS_OFF_TIMEOUT_MS 100
@@ -684,7 +525,6 @@ bool LGA80D_init(void)
       float_to_ints(v, &sign, &whole, &frac);
       log_info(LOG_SERVICE, "%s p%d: VOUT %s%d.%02d V (0x%04x)\r\n",
                pm_addrs_dcdc[dev].name, page, sign, whole, frac, vcmd);
-#if defined(REV2) || defined(REV3)
       int i = 0;
       while (i < ADC_CHANNEL_COUNT && strcmp(getADCname(i), vout_adc_names[dev][page]) != 0) {
         ++i;
@@ -700,7 +540,6 @@ bool LGA80D_init(void)
                  pm_addrs_dcdc[dev].name, page, nsign, nwhole, nfrac);
         abort = true; // don't continue power-on sequence
       }
-#endif // REV2 || REV3
     }
     lga80d_settle();
 
@@ -795,11 +634,9 @@ void initFPGAMon(void)
   // check if we are to include both FPGAs or not
   bool f1_enable = isFPGAF1_PRESENT();
   bool f2_enable = isFPGAF2_PRESENT();
-#ifndef REV1 // FIXME REMOVE THESE
   write_gpio_pin(JTAG_FROM_SM, 1);
   write_gpio_pin(FPGA_CFG_FROM_FLASH, 0);
   write_gpio_pin(F1_FPGA_PROGRAM, 0);
-#endif        // not REV1
 #ifndef DEBUG // todo: just log this
   configASSERT(f1_enable || f2_enable);
 #endif // DEBUG
@@ -807,37 +644,25 @@ void initFPGAMon(void)
     fpga_args.devices = fpga_addrs_f2only;
     fpga_args.n_devices = F2_NDEVICES;
     set_f2_index(0);
-#ifndef REV1
     write_gpio_pin(_F1_JTAG_BYPASS, 0);
     write_gpio_pin(_F2_JTAG_BYPASS, 1);
-#endif // REV1
   }
   else if (!f2_enable && f1_enable) {
     fpga_args.devices = fpga_addrs_f1only;
     fpga_args.n_devices = F1_NDEVICES;
     set_f1_index(0);
-#ifndef REV1
     write_gpio_pin(_F1_JTAG_BYPASS, 1);
     write_gpio_pin(_F2_JTAG_BYPASS, 0);
-#endif // REV1
   }
   else {
     set_f2_index(0);
-#ifdef REV1
-    // previous FPGA has 1 SLR
-    set_f1_index(1);
-#else  // REV2
     // previous FPGA has 4 SLR
     set_f1_index(4); // this should not be a magic number
-#endif // not REV1
-#ifndef REV1
     write_gpio_pin(_F1_JTAG_BYPASS, 1);
     write_gpio_pin(_F2_JTAG_BYPASS, 1);
-#endif // REV1
   }
 }
 
-#if defined(REV2) || defined(REV3)
 // initialize the real-time clock, which lives in the Hibernate Module in the TM4C1294NCPDT
 extern uint32_t g_ui32SysClock;
 
@@ -894,167 +719,6 @@ void RTCSetLocalSeconds(uint32_t seconds)
   t.tm_mday = (int)days + 1;
   ROM_HibernateCalendarSet(&t);
 }
-#endif // REV2
-#ifdef REV1
-int init_registers_clk(void)
-{
-  // =====================================================
-  // CMv1 Schematic 4.03 I2C CLOCK SOURCE CONTROL
-
-  // 1a) U93 inputs vs. outputs (I2C address 0x20 on I2C channel #2)
-  // All used signals are outputs [P03..P00], [P14..P10].
-  // All unused signals should be inputs [P07..P04], [P17..P15].
-
-  // grab the semaphore to ensure unique access to I2C controller
-  // otherwise, block its operations indefinitely until it's available
-  acquireI2CSemaphoreBlock(i2c1_sem);
-
-  // # set I2C switch on channel 2 (U94, address 0x70) to port 6
-  int status = apollo_i2c_ctl_w(2, 0x70, 1, 0x40);
-  status += apollo_i2c_ctl_reg_w(2, 0x20, 1, 0x06, 1, 0xf0); // 11110000 [P07..P00]
-  status += apollo_i2c_ctl_reg_w(2, 0x20, 1, 0x07, 1, 0xe0); // 11100000 [P17..P10]
-
-  // 1b) U93 default output values (I2C address 0x20 on I2C channel #2)
-  // The outputs on P00, P01, P02, and P03 should default to "0".
-  // This causes the muxes on sheet 2.06 to use clocks from the SM (high
-  // quality / high performance) rather than clocks from the synthesizer.
-
-  // The outputs on P10 and P11 should default to "0". Selection of which
-  // input clock to use on the synthesizer will be defined in the
-  // configuration file for this chip. It will not be switchable under
-  // program control.
-
-  // The output on P12 should default to "0". The synthesizer outputs will be
-  // enabled, even if we are not using it.
-
-  // The outputs on P13 and P14 should default to "1". This negates the
-  // active-lo "RESET" input on the synthesizer and the legacy TTC logic.
-
-  // # set I2C switch on channel 2 (U94, address 0x70) to port 6
-  status += apollo_i2c_ctl_w(2, 0x70, 1, 0x40);
-  status += apollo_i2c_ctl_reg_w(2, 0x20, 1, 0x02, 1, 0xf0); // 11110000 [P07..P00]
-  status += apollo_i2c_ctl_reg_w(2, 0x20, 1, 0x03, 1, 0xf8); // 11111000 [P17..P10]
-
-  // 2a) U92 inputs vs. outputs (I2C address 0x21 on I2C channel #2)
-  // The signals on P00, P01, and P02 are inputs.
-  // There other signals are unused and should be set as inputs.
-  // There are no outputs.
-
-  // # set I2C switch on channel 2 (U94, address 0x70) to port 7
-  status += apollo_i2c_ctl_w(2, 0x70, 1, 0x80);
-  status += apollo_i2c_ctl_reg_w(2, 0x21, 1, 0x06, 1, 0xff); // 11111111 [P07..P00]
-  status += apollo_i2c_ctl_reg_w(2, 0x21, 1, 0x07, 1, 0xff); // 11111111 [P17..P10]
-
-  // 2b) U92 default output values (I2C address 0x21 on I2C channel #2)
-  // All signals are inputs so nothing needs to be done.
-
-  // if we have a semaphore, give it
-  if (xSemaphoreGetMutexHolder(i2c2_sem) == xTaskGetCurrentTaskHandle()) {
-    xSemaphoreGive(i2c2_sem);
-  }
-  return status;
-}
-int init_registers_ff(void)
-{
-
-  // =====================================================
-  // CMv1 Schematic 4.05 I2C KU15P OPTICS
-
-  // 3a) U102 inputs vs. outputs (I2C address 0x20 on I2C channel #4)
-  // All signals are inputs.
-
-  // grab the semaphore to ensure unique access to I2C controller
-  // otherwise, block its operations indefinitely until it's available
-  acquireI2CSemaphoreBlock(i2c4_sem);
-
-  // # set first I2C switch on channel 4 (U100, address 0x70) to port 7
-  apollo_i2c_ctl_w(4, 0x70, 1, 0x80);
-  apollo_i2c_ctl_reg_w(4, 0x20, 1, 0x06, 1, 0xff); // 11111111 [P07..P00]
-  apollo_i2c_ctl_reg_w(4, 0x20, 1, 0x07, 1, 0xff); // 11111111 [P17..P10]
-  // 3b) U102 default output values (I2C address 0x20 on I2C channel #4)
-  // All signals are inputs so nothing needs to be done.
-
-  // 4a) U1 inputs vs. outputs (I2C address 0x21 on I2C channel #4)
-  // The "/K_FF_RIGHT_RESET" signal on P10 and "/K_FF_LEFT_RESET" signal on
-  // P11 are outputs.
-  // All other signals are inputs
-
-  // # set second I2C switch on channel 4 (U17, address 0x71) to port 6
-  apollo_i2c_ctl_w(4, 0x71, 1, 0x40);
-  apollo_i2c_ctl_reg_w(4, 0x21, 1, 0x06, 1, 0xff); // 11111111 [P07..P00]
-  apollo_i2c_ctl_reg_w(4, 0x21, 1, 0x07, 1, 0xfc); // 11111100 [P17..P10]
-
-  // 4b) U1 default output values (I2C address 0x21 on I2C channel #4)
-  // The outputs on P10 and P11 should default to "1".
-  // This negates the active-lo "RESET" inputs on the KU15P FireFlys
-
-  // # set second I2C switch on channel 4 (U17, address 0x71) to port 6
-  apollo_i2c_ctl_w(4, 0x71, 1, 0x40);
-  apollo_i2c_ctl_reg_w(4, 0x21, 1, 0x02, 1, 0x00); // 00000000 [P07..P00]
-  apollo_i2c_ctl_reg_w(4, 0x21, 1, 0x03, 1, 0x01); // 00000011 [P17..P10]
-
-  // 7b) U6 default output values (I2C address 0x22 on I2C channel #3)
-  // The outputs on P10 and P11 should default to "1".
-  // This negates the active-lo "RESET" inputs on the VU7P FireFlys.
-  // The outputs on P12 should default to "0" to enable the optical output.
-  // The output on P13 should default to "0" until determined otherwise.
-  // # set third I2C switch on channel 3 (U4, address 0x72) to port 2
-  apollo_i2c_ctl_w(4, 0x72, 1, 0x04);
-  apollo_i2c_ctl_reg_w(4, 0x21, 1, 0x02, 1, 0x00); // 00000000 [P07..P00]
-  apollo_i2c_ctl_reg_w(4, 0x21, 1, 0x03, 1, 0x03); // 00000011 [P17..P10]
-
-  // if we have a semaphore, give it
-  if (xSemaphoreGetMutexHolder(i2c4_sem) == xTaskGetCurrentTaskHandle()) {
-    xSemaphoreGive(i2c4_sem);
-  }
-
-  // grab the semaphore to ensure unique access to I2C controller
-  // otherwise, block its operations indefinitely until it's available
-  acquireI2CSemaphoreBlock(i2c3_sem);
-
-  // =====================================================
-  // CMv1 Schematic 4.06 I2C VU7P OPTICS
-
-  // 5a) U103 inputs vs. outputs (I2C address 0x20 on I2C channel #3)
-  // All signals are inputs.
-
-  // # set third I2C switch on channel 3 (U4, address 0x72) to port 0
-  apollo_i2c_ctl_w(3, 0x72, 1, 0x01);
-  apollo_i2c_ctl_reg_w(3, 0x20, 1, 0x06, 1, 0xff); // 11111111 [P07..P00]
-  apollo_i2c_ctl_reg_w(3, 0x20, 1, 0x07, 1, 0xff); // 11111111 [P17..P10]
-
-  // 5b) U103 default output values (I2C address 0x20 on I2C channel #3)
-  // All signals are inputs so nothing needs to be done.
-
-  // 6a) U5 inputs vs. outputs (I2C address 0x21 on I2C channel #3)
-  // All signals are inputs.
-
-  // # set third I2C switch on channel 3 (U4, address 0x72) to port 1
-  apollo_i2c_ctl_w(3, 0x72, 1, 0x02);
-  apollo_i2c_ctl_reg_w(3, 0x21, 1, 0x06, 1, 0xff); // 11111111 [P07..P00]
-  apollo_i2c_ctl_reg_w(3, 0x21, 1, 0x07, 1, 0xff); // 11111111 [P17..P10]
-
-  // 6b) U5 default output values (I2C address 0x21 on I2C channel #3)
-  // All signals are inputs so nothing needs to be done.
-
-  // 7a) U6 inputs vs. outputs (I2C address 0x22 on I2C channel #3)
-  // The "/V_FF_RIGHT_RESET" signal on P10 and "/V_FF_LEFT_RESET" signal on
-  // P11 are outputs. The "SFP..." signals on P12 and P13 are also outputs.
-  // All other signals are inputs
-
-  // # set third I2C switch on channel 3 (U4, address 0x72) to port 2
-  apollo_i2c_ctl_w(3, 0x72, 1, 0x04);
-  apollo_i2c_ctl_reg_w(3, 0x22, 1, 0x06, 1, 0xff); // 11111111 [P07..P00]
-  apollo_i2c_ctl_reg_w(3, 0x22, 1, 0x07, 1, 0xf0); // 11110000 [P17..P10]
-
-  // if we have a semaphore, give it
-  if (xSemaphoreGetMutexHolder(i2c3_sem) == xTaskGetCurrentTaskHandle()) {
-    xSemaphoreGive(i2c3_sem);
-  }
-  return 0; // dummy value
-}
-#endif // REV1
-#if defined(REV2) || defined(REV3)
 int init_registers_clk(void)
 {
   // initialize the external I2C registers for the clocks and for the optical devices.
@@ -1124,7 +788,6 @@ int init_registers_clk(void)
   }
   return status;
 }
-#endif // REV2 || REV3
 
 #ifdef REV2
 int init_registers_ff(void)
@@ -1361,8 +1024,6 @@ int init_registers_ff(void)
 
 #endif // REV2
 
-#if defined(REV2) || defined(REV3)
-
 #define EEPROM_MAX_PER_PAGE 126
 
 // You must claim the semaphore at a higher level than this
@@ -1527,9 +1188,6 @@ int load_all_clocks(void)
   return status;
 }
 
-#endif // REV2
-
-#if defined(REV2) || defined(REV3)
 // Enable or disable the 3.8V power supplies for the SamTec Fireflies
 // In Rev2 we write to the I/O expander(s) (one on each I2C bus for each
 // FPGA) to set these bits. In Rev2 we don't need to do a read/modify/write
@@ -1598,7 +1256,6 @@ int enable_3v8(UBaseType_t ffmask[2], bool turnOff)
   }
   return result;
 }
-#endif // REV2
 
 // return board information stored in on-board EEPROM
 void get_board_info(uint32_t *rev, uint32_t *id)

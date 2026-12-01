@@ -47,32 +47,6 @@ table.
 
 ## Medium Priority
 
-### 7. CLI Pagination State via `static` Variables — OPEN, but closed for free by REV1 retirement
-
-Ten sites keep pagination state in function-local `static`s: `BufferCommands.c:40`,
-`ClockCommands.c:27,93`, `FireflyCommands.c:437,580,845,1129,1161`, `PowerCommands.c:84,111`.
-`FireflyCommands.c:580` sits inside the `FF_TABLE_CMD` macro, which is instantiated 11 times
-(`:765-1089`), so it alone accounts for 11 separate handler `static`s. Related:
-`CommandLineTask.c:24` shares one `static char m[SCRATCH_SIZE]` scratch buffer —
-same root cause, worse consequence.
-
-**The race exists only on REV1.** The second CLI task is created inside `#ifdef REV1`:
-
-```c
-xTaskCreate(vCommandLineTask, "CLIZY", 512, &cli_uart, tskIDLE_PRIORITY + 3, NULL);
-#ifdef REV1
-xTaskCreate(vCommandLineTask, "CLIFP", 384, &cli_uart4, tskIDLE_PRIORITY + 3, NULL);
-#endif // REV1
-```
-(`cm_mcu.c:291-292`; the `cli_uart4` args are likewise REV1-only, `:257-259`.)
-
-REV2/REV3 run a single CLI task, so the `static`s have exactly one user and there is no race today
-on the shipping revisions. **Retiring REV1 closes this item outright** — no
-refactor needed.
-
-**Action:** Do nothing now. If REV1 retirement is abandoned, revisit — and then fix the shared
-scratch buffer first, since a torn CLI response is worse than confused pagination.
-
 ### 8. ADC Task: Hard Assert on Timeout — OPEN
 
 `ADCMonitorTask.c` calls `configASSERT(0)` on notification timeout at `:246`, `:262`, `:279`,
@@ -141,12 +115,12 @@ failure modes that are visible through other channels on this board.
 
 ### 10. `readFFpresentSignals()` — Monolithic Bit Manipulation — OPEN (renamed)
 
-The function was split in `310def6`: `readFFpresent()` (`FireflyUtils.c:281`) is now a 4-line
-wrapper, but the body moved to `readFFpresentSignals()` (`:96`), still ~185 lines of hardcoded bit
-shifts with no named constants, across three revision branches.
+The function was split in `310def6`: `readFFpresent()` (`FireflyUtils.c:229`) is now a 4-line
+wrapper, but the body moved to `readFFpresentSignals()` (`:89`), still ~135 lines of hardcoded bit
+shifts with no named constants, across two revision branches (REV2, REV3).
 
 **Action:** Define the bit positions in a per-revision table (array of `{register, shift, mask}`)
-and iterate. Turns ~185 lines of fragile bit manipulation into a ~20-line loop. Overlaps with #4.
+and iterate. Turns ~135 lines of fragile bit manipulation into a ~20-line loop.
 
 ### 11. Power Supply Task Acknowledged Hacks — OPEN (one FIXME has since gone)
 
@@ -394,8 +368,8 @@ The datasheet for the Firefly B04 (4 channel transceivers) says that there is a 
 
 ### 4. Hardware Revision Abstraction Layer — DROPPED (superseded by the REV1 retirement plan)
 
-Dropped 2026-08-12. Plan of record is to **retire REV1**; a new abstraction layer is not the right
-response to what remains. Measured burden at the time of the decision:
+Dropped 2026-08-12. Plan of record is to **retire REV1** (done 2026-11-26); a new abstraction layer
+is not the right response to what remains. Measured burden at the time of the decision:
 
 | | REV1 refs | REV2 refs | REV3 refs |
 |---|---|---|---|
@@ -418,7 +392,7 @@ REV1 retirement, concentrated in `LocalTasks.c`, `FireflyUtils.c`, `MonUtils.c` 
 address tables. But that residue is almost entirely **data** — I2C addresses, device counts, clock
 chip identities, Firefly populations — and the repo already has *three* mechanisms for exactly that:
 
-- `common/gpio_pins_rev*.def` + `common/pinout_rev*.c` + `TM4C129x_rev*.pinmux`
+- `common/gpio_pins_rev2.def` + `common/pinout_rev2.c` + `TM4C129x_rev2.pinmux`
 - YAML-generated `MonI2C_addresses.c` (from `MON_I2C*.yml`)
 - YAML-generated `ZynqMon_addresses.c/.h` (from `PL_MEM*.yml`)
 
@@ -429,8 +403,8 @@ existing mechanism handles revision sharing fine.
 **If revision divergence becomes painful again, extend the existing per-revision `.def` / pinout /
 YAML tables. Do not introduce a new abstraction layer.**
 
-**Bonus, tracked in item 7:** the second CLI task instance is REV1-only (`cm_mcu.c:296-298`), so
-REV1 retirement also closes item 7's race for free.
+**Bonus:** the second CLI task instance was REV1-only, so REV1 retirement also closed item 7's
+race (see Resolved).
 
 ### 1a. "Unsynchronized `currentTemp[]` / `status_T` / `currentState`" — NOT A DEFECT
 
@@ -469,7 +443,23 @@ was: `acquireI2CSemaphoreTime()` (`Semaphore.c:63-78`) calls `xSemaphoreTake()` 
 `MAX_TRIES` (500, `Semaphore.c:61`) times. FreeRTOS semaphores already block efficiently, and since
 the loop passes the *same* `tickWaits` each iteration the effective timeout is `500 × tickWaits` —
 almost certainly not what any caller intends.
-\
+
+### 7. CLI Pagination State via `static` Variables — RESOLVED by REV1 retirement (2026-11-26)
+
+Ten sites keep pagination state in function-local `static`s: `BufferCommands.c:40`,
+`ClockCommands.c:27,93`, `FireflyCommands.c:437,580,845,1129,1161`, `PowerCommands.c:84,111`.
+`FireflyCommands.c:580` sits inside the `FF_TABLE_CMD` macro, which is instantiated 11 times
+(`:765-1089`), so it alone accounts for 11 separate handler `static`s. Related:
+`CommandLineTask.c:24` shares one `static char m[SCRATCH_SIZE]` scratch buffer —
+same root cause, worse consequence.
+
+The race existed only on REV1, which ran a second CLI task (`CLIFP`, front-panel UART4) alongside
+`CLIZY`. REV2/REV3 have always run a single CLI task, so the `static`s have exactly one user.
+
+REV1 support was removed on 2026-11-26, taking the second CLI task with it. If a second CLI task
+is ever added, fix the shared scratch buffer first, since a torn CLI response is worse than
+confused pagination.
+
 ### 23. DCDC Temperature Alarm Uses Only the Controller-Die Sensor — RESOLVED (#324, 2026-11-05)
 
 The DCDC over-temperature alarm and IPMC register `0x18` used only READ_TEMPERATURE_1 (0x8D,

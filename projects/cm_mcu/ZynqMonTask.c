@@ -21,27 +21,15 @@
 #include "inc/hw_memmap.h"
 #include "driverlib/rom.h"
 
-#ifdef REV1
-#include "common/softuart.h"
-#include "driverlib/timer.h"
-#include "driverlib/gpio.h"
-#include "inc/hw_ints.h"
-#endif
-
 #include "Tasks.h"
 #include "MonitorTask.h"
 #include "common/log.h"
 
 #include "ZynqMon_addresses.h"
 #include "ZynqMonTask.h"
-#if defined(REV2) || defined(REV3)
-#include "MCU_Reg.h" // not built for REV1
+#include "MCU_Reg.h"
 #include "I2CCommunication.h"
 #include "InterruptHandlers.h"
-#endif
-
-// Rev 2
-// this was split into a SoftUART version (Rev1) and a hard UART version (Rev2+)
 
 #define SZ 20
 
@@ -111,21 +99,6 @@ uint16_t getZYNQMonTestData(void)
 #else  //
 const static bool inTestMode = false;
 #endif // ZYNQMON_TEST_MODE
-//
-// The buffer used to hold the transmit data.
-//
-unsigned char g_pucTxBuffer[16];
-//
-// The buffer used to hold the receive data.
-//
-// unsigned short g_pusRxBuffer[16];
-
-// The number of processor clocks in the time period of a single bit on the
-// software UART interface.
-//
-unsigned long g_ulBitTime;
-
-#define TARGET_BAUD_RATE 115200
 
 QueueHandle_t xZynqMonQueue;
 
@@ -145,89 +118,7 @@ bool getZynqMonTransmitEnabled(void)
 // PSMON    | 2*10*N_Devices (2 is for number of pages)
 // uptime   | 1 uint32, transmitted as 2 uint16's
 
-#ifdef REV1
-extern uint32_t g_ui32SysClock;
-tSoftUART g_sUART;
-
-// For REV 1
-void InitSUART(void)
-{
-
-  // Initialize the software UART instance data.
-  //
-  SoftUARTInit(&g_sUART);
-  //
-  // Configure the pins used for the software UART.
-  //
-  SoftUARTTxGPIOSet(&g_sUART, GPIO_PORTM_BASE, GPIO_PIN_6);
-  // SoftUARTRxGPIOSet(&g_sUART, GPIO_PORTE_BASE, GPIO_PIN_1);
-  //
-  // Configure the data buffers used as the transmit and receive buffers.
-  //
-  SoftUARTTxBufferSet(&g_sUART, g_pucTxBuffer, 16);
-  // SoftUARTRxBufferSet(&g_sUART, g_pusRxBuffer, 16);
-  //
-  // Enable the GPIO modules that contains the GPIO pins to be used by
-  // the software UART.
-  //
-  // ROM_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOD);
-  // ROM_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOE);
-  //
-  // Configure the software UART module: 8 data bits, no parity, and one
-  // stop bit.
-  //
-  // this also sets the pins.
-  SoftUARTConfigSet(&g_sUART,
-                    (SOFTUART_CONFIG_WLEN_8 | SOFTUART_CONFIG_PAR_NONE | SOFTUART_CONFIG_STOP_ONE));
-  //
-  // Compute the bit time for the chosen baud rate
-  //
-  g_ulBitTime = (g_ui32SysClock / TARGET_BAUD_RATE) - 1;
-  //
-  // Configure the timers used to generate the timing for the software
-  // UART.  The interface in this example is run at 38,400 baud,
-  // requiring a timer tick at 38,400 Hz.
-  //
-  ROM_SysCtlPeripheralEnable(SYSCTL_PERIPH_TIMER0);
-  ROM_TimerConfigure(TIMER0_BASE,
-                     (TIMER_CFG_SPLIT_PAIR | TIMER_CFG_A_PERIODIC | TIMER_CFG_B_PERIODIC));
-  ROM_TimerLoadSet(TIMER0_BASE, TIMER_A, g_ulBitTime);
-  ROM_TimerIntEnable(TIMER0_BASE, TIMER_TIMA_TIMEOUT | TIMER_TIMB_TIMEOUT);
-  ROM_TimerEnable(TIMER0_BASE, TIMER_A);
-  //
-  // Set the priorities of the interrupts associated with the software
-  // UART.  The receiver is higher priority than the transmitter, and the
-  // receiver edge interrupt is higher priority than the receiver timer
-  // interrupt.
-  //
-  // ROM_IntPrioritySet(INT_GPIOE, 0x00);
-  // ROM_IntPrioritySet(INT_TIMER0B, 0x40);
-  // 0x80 corresponds to 4 << (8-5)
-  // Remember that on the TM4C only 3 highest bits
-  // are used for setting interrupt priority, and numerically lower
-  // values are logically higher.
-  // this is lower that configMAX_SYSCALL_INTERRUPT_PRIORITY but the ISR
-  // does not call any FreeRTOS functions so this will work.
-  ROM_IntPrioritySet(INT_TIMER0A, 0x80); // THIS NEEDS TO BE at a HIGH PRIORITY!!!! DONOT CHANGE
-  //
-  // Enable the interrupts associated with the software UART.
-  //
-  // ROM_IntEnable(INT_GPIOE);
-  // ROM_IntEnable(INT_TIMER0A);
-  // ROM_IntEnable(INT_TIMER0B);
-
-  //
-  // Enable the transmit FIFO half full interrupt in the software UART.
-  //
-  SoftUARTIntEnable(&g_sUART, SOFTUART_INT_TX);
-}
-
-void ZMUartCharPut(unsigned char c)
-{
-  SoftUARTCharPut(&g_sUART, c);
-}
-
-#elif defined(REV2) || defined(REV3)
+#if defined(REV2) || defined(REV3)
 void ZMUartCharPut(unsigned char c)
 {
   ROM_UARTCharPut(UART4_BASE, c);
@@ -296,28 +187,6 @@ void zm_set_uptime(struct zynqmon_data_t data[], int start)
   data[1].data.us = now_16;
 }
 
-// wasting half the data packet here; could repack it
-// updated once per loop. Store the firefly temperature data
-void zm_set_firefly_temps(struct zynqmon_data_t data[], int start)
-{
-  // Fireflies
-  // update the data for ZMON
-  for (uint8_t i = 0; i < NFIREFLIES; i++) {
-    data[i].sensor = i + start; // sensor id
-    int16_t t = isFFStale() ? FF_TEMP_INVALID : getFFtemp(i);
-    if (t != FF_TEMP_INVALID) {
-      data[i].data.us = (uint16_t)t; // sensor value and type
-    }
-    else {
-      // no usable reading: stale, read error, or a negative (out of range)
-      // value from the device. All reported with the existing stale marker.
-      data[i].data.i = -56; // special stale value
-    }
-    log_debug(LOG_SERVICE, " ff %d opt pow : 0x%02x\r\n", i, data[i].data.us);
-  }
-}
-
-#if defined(REV2) || defined(REV3)
 uint16_t getFFtXdisablebit(const uint8_t i)
 {
   return get_FF_CHANNEL_DISABLE_data(i);
@@ -491,7 +360,7 @@ void zm_set_firefly_info(struct zynqmon_data_t data[], int start)
 #define ZM_N_OPTICAL_FF4_PER_FPGA  4
 #define ZM_OPTICAL_FF12_START      1
 #define ZM_OPTICAL_FF4_START       6
-#else // REV3 due to the enclosing ifdef
+#else // REV3
 #define ZM_N_OPTICAL_FF12_PER_FPGA 4
 #define ZM_N_OPTICAL_FF4_PER_FPGA  2
 #define ZM_OPTICAL_FF12_START      1
@@ -548,8 +417,6 @@ void zm_set_firefly_optpow4(struct zynqmon_data_t data[], int start)
   }   // loop over Tx firefly devices
 }
 
-#endif // REV2 or 3
-
 // store the zynqmon ADCMon data
 void zm_set_adcmon(struct zynqmon_data_t data[], int start)
 {
@@ -560,39 +427,6 @@ void zm_set_adcmon(struct zynqmon_data_t data[], int start)
   }
 }
 
-// store the PSMON data. In Rev1 legacy version the start argument is not used.
-void zm_set_psmon_legacy(struct zynqmon_data_t data[], int start)
-{
-  // MonitorTask values -- power supply
-  // this indirection list is required because of a mistake
-  // made when initially putting together the register list.
-  const size_t offsets[] = {32, 40, 48, 56, 160, 168, 64, 72, 80, 88};
-  // update times, in seconds. If the data is stale, send NaN
-  TickType_t last = pdTICKS_TO_S(dcdc_args.updateTick);
-  TickType_t now = pdTICKS_TO_S(xTaskGetTickCount());
-
-  bool stale = checkStale(last, now);
-
-  for (int j = 0; j < 5; ++j) {                   // loop over supplies FIXME hardcoded value
-    for (int l = 0; l < dcdc_args.n_pages; ++l) { // loop over register pages
-      for (int k = 0; k < 5; ++k) {               // loop over FIRST FIVE commands
-        int index =
-            j * (dcdc_args.n_commands * dcdc_args.n_pages) + l * dcdc_args.n_commands + k;
-
-        if (stale) {
-          data[index].data.f = (__fp16)__builtin_nanf("");
-        }
-        else {
-          data[index].data.f = (__fp16)dcdc_args.pm_values[index];
-          if (data[index].data.f < -900.f)
-            data[index].data.f = (__fp16)__builtin_nanf("");
-        }
-        uint8_t reg = offsets[j * 2 + l] + k;
-        data[index].sensor = reg;
-      }
-    }
-  }
-}
 void zm_set_psmon(struct zynqmon_data_t data[], int start)
 {
   // MonitorTask values -- power supply
@@ -687,7 +521,6 @@ void zm_set_fpga(struct zynqmon_data_t data[], int start)
 
 TaskHandle_t zm_stack_tasks[ZM_STACK_NTASKS];
 
-#if defined(REV2) || defined(REV3)
 // Diagnostics block, see the diag_* entries in PL_MEM_CM_rev{2,3}.yml.
 // Bump the version whenever the layout of the block changes.
 #define ZM_DIAG_SCHEMA_VERSION 8
@@ -815,7 +648,6 @@ void zm_set_diag_stack(struct zynqmon_data_t data[], int start)
                     : 0xFFFFU;
   ZM_SET_U16S(data, start, values);
 }
-#endif // REV2 or REV3
 
 void zm_send_data(struct zynqmon_data_t data[])
 {
@@ -832,10 +664,6 @@ void zm_send_data(struct zynqmon_data_t data[])
 void ZynqMonTask(void *parameters)
 {
   // Setup
-#ifdef REV1
-  InitSUART(); // Rev1
-#endif
-  // will be done centrally in Rev 2
 
 #ifdef ZYNQMON_TEST_MODE
   uint8_t message[MESSAGE_SIZE] = {0xf7, 0x0a, 0x1c, 0x2b, 0x3e};
@@ -892,10 +720,6 @@ void ZynqMonTask(void *parameters)
       }
     }
     if (zm_transmit_enabled) {
-#ifdef REV1
-      // Enable the interrupts during transmission
-      ROM_IntEnable(INT_TIMER0A);
-#endif // REV1
 
       if (inTestMode) {
 #ifdef ZYNQMON_TEST_MODE
@@ -932,17 +756,7 @@ void ZynqMonTask(void *parameters)
         zm_send_data(zynqmon_data);
       } // if not test mode
 
-#ifdef REV1
-      // wait for the transmission to finish
-      vTaskDelay(pdMS_TO_TICKS(10));
-
-      // disable the interrupt after the transmission has completed
-      while (g_sUART.ui16TxBufferRead != g_sUART.ui16TxBufferWrite)
-        vTaskDelay(pdMS_TO_TICKS(10));
-
-      ROM_IntDisable(INT_TIMER0A);
-#endif // REV1
-    }  // if ( enabled)
+    } // if ( enabled)
 
     // monitor stack usage for this task
     static UBaseType_t vv = 4096;

@@ -49,13 +49,9 @@ struct MonitorTaskArgs_t {
   UBaseType_t stack_size;               // stack size of task
 };
 // DC-DC converter
-#ifdef REV1
-#define NSUPPLIES_PS (5)             // 5 devices, 2 pages each
-#elif defined(REV2) || defined(REV3) // Rev 2 or 3
-#define NSUPPLIES_PS (7)             // 7 devices, 2 pages each
-#endif
-#define NCOMMANDS_PS 6 // number of entries in dcdc_ array
-#define NPAGES_PS    2 // number of pages on the power supplies.
+#define NSUPPLIES_PS (7) // 7 devices, 2 pages each
+#define NCOMMANDS_PS 6   // number of entries in dcdc_ array
+#define NPAGES_PS    2   // number of pages on the power supplies.
 
 // First two indices of DCDC are TEMP_1 and TEMP_3
 #define DCDC_CMD_READ_TEMPERATURE_NUM_INDEXES 2

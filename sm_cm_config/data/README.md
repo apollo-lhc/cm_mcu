@@ -12,12 +12,9 @@ This directory contains YAML inputs and XML artifacts used by the CM MCU/Zynq ad
   - I2C monitor register map input for CM hardware revision 3.
   - Defines monitored devices, register layout, masks, units, and data types.
 
-- `PL_MEM_CM_rev1.yml`
-  - Main PL memory-map input for CM hardware revision 1.
-  - Used by generation scripts to produce MCU C tables and Zynq XML address mappings.
-
 - `PL_MEM_CM_rev2.yml`
   - Main PL memory-map input for CM hardware revision 2.
+  - Used by generation scripts to produce MCU C tables and Zynq XML address mappings.
 
 - `PL_MEM_CM_rev2.yml~`
   - Editor backup file for `PL_MEM_CM_rev2.yml`.
@@ -35,6 +32,6 @@ This directory contains YAML inputs and XML artifacts used by the CM MCU/Zynq ad
 
 ## Notes
 
-- Revision-specific YAML files must stay in sync with firmware expectations for `REV1`/`REV2`/`REV3` builds.
+- Revision-specific YAML files must stay in sync with firmware expectations for `REV2`/`REV3` builds.
 - If a YAML file changes, regenerate and commit the corresponding generated outputs consumed by firmware and Zynq software.
 - The canonical generation entry points are in `sm_cm_config/src` (see parent docs in `sm_cm_config/README.md`).

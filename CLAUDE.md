@@ -5,19 +5,15 @@ HL-LHC. It handles power sequencing, temperature/voltage monitoring, I2C/SMBus c
 FPGA/Firefly control for high-energy-physics detector readout.
 
 - **MCU**: TI Tiva TM4C1290NCPDT, ARM Cortex-M4F with FPU, 40 MHz
-- **Revisions**: REV1, REV2, REV3 (default REV3) — exactly one may be defined at build time. REV1 is deprecated.
+- **Revisions**: REV2, REV3 (default REV3) — exactly one may be defined at build time. REV1 support was removed;
+  `REV1=1` is a build error.
 - **Compiler**: `arm-none-eabi-gcc` 13.2.Rel1 or later from ARM — **not** the distribution package, which is
   usually too old. `clang` (LLVM Embedded Toolchain for Arm) is also supported and built in CI.
 - **Debugger**: Segger J-LINK
 - needs local python, usually in conda base. if arm-none-eabi is not in path **ask**
 
 The revision drives the pin maps (`common/pinout_rev*.c`) and a good deal of conditional code.
-REV1 differs from REV2/REV3 in: the FPGA I2C bus (I2C6 vs I2C5), UART assignments, ADC channel-to-
-signal mapping, and Firefly/clock/DCDC device counts. REV2 and REV3 differ mainly in Firefly part
-populations and clock-chip identities. Assume nothing is shared until you have checked the `#if`s.
-
-`ECN001` is a hardware change note affecting REV1 power sequencing (`PowerSupplyTask.c`). It is
-defined by default; `make NO_ECN001=1` builds the pre-ECN variant, and releases ship both.
+REV2 and REV3 differ mainly in Firefly part populations and clock-chip identities. Assume nothing is shared until you have checked the `#if`s.
 
 ## Detailed documentation
 
@@ -40,7 +36,7 @@ git submodule update --init --recursive   # FreeRTOS, first time only
 make -j $(nproc)              # standard build -> projects/cm_mcu/cm_mcu.axf
 make -j $(nproc) DEBUG=1      # debug build (symbols; asserts spin instead of resetting)
 make -j $(nproc) VERBOSE=1    # show full command lines
-make REV1=1                   # or REV2=1, REV3=1
+make REV2=1                   # or REV3=1
 make COMPILER=clang REV3=1    # clang build, as run in CI
 make check-for-pr             # format check + full build matrix (runs build_all.sh)
 make release                  # release binaries + tarball
@@ -94,12 +90,11 @@ so the numeric values of the other states (sent raw on ProgCom MC page 0x01) are
 | I2C2 | Clock synthesizers (Si5395) |
 | I2C3 | F2 Firefly optics (`I2C_DEVICE_F2`) |
 | I2C4 | F1 Firefly optics (`I2C_DEVICE_F1`) |
-| I2C5 | FPGA monitoring — **REV2/REV3** |
-| I2C6 | FPGA monitoring — **REV1** |
+| I2C5 | FPGA monitoring |
 
 **I2C/SMBus.** Interrupt/notification-based, not polling. A caller arms a per-bus completion slot,
-starts the transfer, then blocks on `ulTaskNotifyTake` with a 250 ms timeout. Each bus (1–6) has its
-own FreeRTOS mutex (`i2c1_sem` … `i2c6_sem`) which **the caller must hold for the whole transaction
+starts the transfer, then blocks on `ulTaskNotifyTake` with a 250 ms timeout. Each bus (1–5) has its
+own FreeRTOS mutex (`i2c1_sem` … `i2c5_sem`) which **the caller must hold for the whole transaction
 sequence** — mux select, page select and data are separate transactions sharing per-bus `.bss` scratch
 buffers. Release with the guarded give used everywhere in the tree:
 
@@ -158,13 +153,13 @@ caller's LR, decodable with `arm-none-eabi-addr2line`. Heap exhaustion calls
 
 ## CI and code quality
 
-- GitHub Actions on pull requests (`.github/workflows/c-cpp.yml`) builds nine configurations:
-  gcc × {REV1, REV2, REV3} × {DEBUG, release}, plus clang × three revisions (release only). Non-debug
+- GitHub Actions on pull requests (`.github/workflows/c-cpp.yml`) builds six configurations:
+  gcc × {REV2, REV3} × {DEBUG, release}, plus clang × both revisions (release only). Non-debug
   builds carry `-Werror`.
 - Formatting is enforced separately by `clang-format` **version 17** (`DoozyX/clang-format-lint-action`).
   Matching that exact version locally matters; see the rules below.
-- `release.yml` builds gcc-only release artifacts per revision, with and without `NO_ECN001=1`.
-- `build_all.sh` is the local equivalent of the build matrix (six configs: three revisions × two
+- `release.yml` builds gcc-only release artifacts per revision.
+- `build_all.sh` is the local equivalent of the build matrix (four configs: two revisions × two
   compilers) and is what `make check-for-pr` runs.
 - **There is no unit test suite.** Verification is builds plus hardware integration testing — don't
   go looking for tests, and don't invent a test harness unless asked.

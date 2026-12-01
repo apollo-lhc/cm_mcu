@@ -177,19 +177,10 @@ void disable_ps_failsafe(void);
 #define configASSERT(x) APOLLO_ASSERT((x))
 
 // non-standard, park this here for now
-#ifdef REV1
-#define FP_UART UART4_BASE // Front panel UART
-#define ZQ_UART UART1_BASE // Zynq-facing UART
-#elif defined(REV2) || defined(REV3)
 #define ZQ_UART UART0_BASE // single UART in Rev 2
 #define ZC_UART UART7_BASE // Zynq-facing programmatic command UART (not a CLI)
-#endif
 
 #define SYSTEM_STACK_SIZE 128
-// these need thought re Rev1/Rev2
-#ifndef NO_ECN001
-#define ECN001
-#endif // NO_ECN001
 
 #define pdTICKS_TO_MS(xTicks) ((TickType_t)(xTicks) * (1000u / configTICK_RATE_HZ))
 #define pdTICKS_TO_S(xTicks)  ((TickType_t)(xTicks) / configTICK_RATE_HZ)

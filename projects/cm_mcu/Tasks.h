@@ -42,14 +42,8 @@ typedef union {
 void InitTask(void *parameters);
 
 // ADC task
-#define ADC_CHANNEL_COUNT   21
-#define ADC_INFO_TEMP_ENTRY 20 // this needs to be manually kept correct.
-#ifdef REV1
-#define ADC_INFO_GEN_VCC_INIT_CH  0
-#define ADC_INFO_GEN_VCC_FIN_CH   5
-#define ADC_INFO_FPGA_VCC_INIT_CH 6
-#define ADC_INFO_FPGA_VCC_FIN_CH  7
-#elif defined(REV2) || defined(REV3) // REV2
+#define ADC_CHANNEL_COUNT         21
+#define ADC_INFO_TEMP_ENTRY       20 // this needs to be manually kept correct.
 #define ADC_INFO_GEN_VCC_INIT_CH  0
 #define ADC_INFO_GEN_VCC_4V0_CH   3
 #define ADC_INFO_GEN_VCC_FIN_CH   4
@@ -59,7 +53,6 @@ void InitTask(void *parameters);
 #define ADC_INFO_CUR_FIN_CH       17
 #define ADC_INFO_F1_TEMP_ENTRY    18 // F1 diode temperature
 #define ADC_INFO_F2_TEMP_ENTRY    19 // F2 diode temperature
-#endif
 
 const char *const getADCname(int i);
 float getADCvalue(int i);
@@ -191,12 +184,8 @@ bool LGA80D_init(void);
 void MonitorTask(void *parameters);
 void MonitorI2CTask(void *parameters);
 void MonitorTaskI2C(void *parameters);
-#ifdef REV1
-#define N_PM_ADDRS_DCDC 5
-#elif defined(REV2) || defined(REV3) // Rev 2 or 3
 #define N_PM_ADDRS_DCDC 7
-#endif
-#define N_EXTRA_CMDS 8
+#define N_EXTRA_CMDS    8
 
 // The LGA80D (ZL8802) glitches (READ_TEMPERATURE_1 returns 0xFFFF, STATUS_CML bit 1 sets) when a
 // command follows the PAGE write too closely. Wait this long after a PAGE write before the next
@@ -214,13 +203,8 @@ static inline void lga80d_settle(void)
 // --- Firefly and Clock monitoring via I2C
 // I2C information -- which device on the MCU is for the FF for each FPGA and clock chips SI5341 and SI5395
 // this is what corresponds to I2C_BASE variables in the MCU
-#ifdef REV1
 #define I2C_DEVICE_F1 4
 #define I2C_DEVICE_F2 3
-#elif defined(REV2) || defined(REV3) // Rev 2 or 3
-#define I2C_DEVICE_F1 4
-#define I2C_DEVICE_F2 3
-#endif
 
 // pilfered and adapted from http://billauer.co.il/blog/2018/01/c-pmbus-xilinx-fpga-kc705/
 enum pm_type { PM_VOLTAGE,
@@ -354,7 +338,6 @@ int SystemStackWaterHighWaterMark(void);
 
 // clock IO expander initalization
 int init_registers_clk(void);
-#if defined(REV2) || defined(REV3)
 
 #define CLOCK_CHIP_COMMON_I2C_ADDR 0x6b
 #define CLOCK_CHIP_R0A_I2C_ADDR    0x77
@@ -373,7 +356,6 @@ int load_all_clocks(void);
 void InitRTC(void);
 // seconds since 1970-01-01 of the local wall clock, >= 2000-01-01 (hardware limit)
 void RTCSetLocalSeconds(uint32_t seconds);
-#endif // REV2 or 3
 
 struct dev_i2c_addr_t; // forward reference
 bool snapdump(const struct dev_i2c_addr_t *add, uint8_t page, uint8_t snapshot[32]);
