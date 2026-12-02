@@ -530,7 +530,9 @@ uint16_t errbuffer_continue(void)
 
 uint32_t errbuffer_entry(uint16_t errcode, uint16_t errdata)
 {
-  uint16_t eprmtime = xTaskGetTickCountFromISR() * portTICK_PERIOD_MS / 60000; // Time in minutes
+  // Minutes since boot. Not from the tick: it runs off the PIOSC (+-4.5% over temperature),
+  // which ran 0.6-1.5% fast against the RTC on two bench boards, 2026-12-02.
+  uint16_t eprmtime = UptimeSeconds() / 60;
   uint16_t count = ((ebuf->counter / 4) << (ERRCODE_OFFSET + ERRDATA_OFFSET)) & COUNTER_MASK;
   uint16_t code = (errcode << ERRDATA_OFFSET) & ERRCODE_MASK;
   uint16_t message = count | code | (errdata & ERRDATA_MASK);

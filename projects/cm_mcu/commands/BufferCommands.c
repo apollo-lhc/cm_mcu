@@ -25,10 +25,10 @@ BaseType_t errbuff_in(int argc, char **argv, char *m)
 // must exceed the longest errbuffer_get_messagestr() output: ~65-char header
 // ("Temp High (TM4C FPGA FF DCDC)" + 16-char date time + uptime + count) + 20-char suffix
 #define EBUFFOUT_MIN_REMAINING 100
-// Apply a time reference to entries at most this many minutes after it. Daily references keep
-// real entries within 1440; the ~49.7 d tick overflow resets the minute field, and this keeps
-// entries after it uptime-only until the next reference.
-#define EBUFFOUT_REF_MAX_MIN 1500
+// Apply a time reference to entries at most this many minutes after it (45 d). Every reference
+// is written with the uptime anchored to the RTC, so the minutes after it are RTC-based; the
+// limit stays inside the 16-bit minute field's 45.5 d wrap, beyond which dates are ambiguous.
+#define EBUFFOUT_REF_MAX_MIN (45U * 1440U)
 static void errbuff_abs_time(char *m, size_t s, uint32_t seconds)
 {
   struct tm t;
@@ -68,7 +68,7 @@ BaseType_t errbuff_out(int argc, char **argv, char *m)
       copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Current time: RTC not set\r\n");
     }
     // same computation as the entry timestamps in errbuffer_put()
-    uint16_t up = xTaskGetTickCount() * portTICK_PERIOD_MS / 60000;
+    uint16_t up = UptimeSeconds() / 60;
     copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Uptime:       %02u %02u:%02u\r\n",
                        up / 1440, up / 60 % 24, up % 60);
     // column headings, laid out like the entry lines in errbuffer_get_messagestr()
