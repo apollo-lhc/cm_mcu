@@ -17,6 +17,8 @@
 #include "FireflyUtils.h"
 #include "MonitorTaskI2C.h"
 #include "driverlib/hibernate.h"
+#include "inc/hw_types.h"
+#include "inc/hw_hibernate.h"
 
 #include "Tasks.h"
 #include "MonitorTask.h"
@@ -694,16 +696,14 @@ static int RTCDaysInMonth(int year, int month)
   return (month == 2 && is_leap_year(year)) ? 29 : days[month - 1];
 }
 
-// The calendar load is two register writes, so this and the CLI "time set"
-// (not serialised) could leave one caller's time with the other's date.
-void RTCSetLocalSeconds(uint32_t seconds)
+void RTCSecondsToTm(uint32_t seconds, struct tm *t)
 {
-  struct tm t = {0};
+  memset(t, 0, sizeof(*t));
   uint32_t days = seconds / 86400U;
   uint32_t rem = seconds % 86400U;
-  t.tm_hour = (int)(rem / 3600U);
-  t.tm_min = (int)((rem / 60U) % 60U);
-  t.tm_sec = (int)(rem % 60U);
+  t->tm_hour = (int)(rem / 3600U);
+  t->tm_min = (int)((rem / 60U) % 60U);
+  t->tm_sec = (int)(rem % 60U);
   int year = 1970;
   while (days >= (is_leap_year(year) ? 366U : 365U)) {
     days -= is_leap_year(year) ? 366U : 365U;
@@ -714,11 +714,65 @@ void RTCSetLocalSeconds(uint32_t seconds)
     days -= (uint32_t)RTCDaysInMonth(year, month);
     ++month;
   }
-  t.tm_year = year - 1900;
-  t.tm_mon = month - 1;
-  t.tm_mday = (int)days + 1;
+  t->tm_year = year - 1900;
+  t->tm_mon = month - 1;
+  t->tm_mday = (int)days + 1;
+}
+
+// inverse of RTCSecondsToTm()
+uint32_t RTCTmToSeconds(const struct tm *t)
+{
+  int year = t->tm_year + 1900;
+  uint32_t days = 0;
+  for (int y = 1970; y < year; ++y)
+    days += is_leap_year(y) ? 366U : 365U;
+  for (int m = 1; m < t->tm_mon + 1; ++m)
+    days += (uint32_t)RTCDaysInMonth(year, m);
+  days += (uint32_t)(t->tm_mday - 1);
+  return days * 86400U + (uint32_t)(t->tm_hour * 3600 + t->tm_min * 60 + t->tm_sec);
+}
+
+// The calendar load is two register writes, so this and the CLI "time set"
+// (not serialised) could leave one caller's time with the other's date.
+void RTCSetLocalSeconds(uint32_t seconds)
+{
+  struct tm t;
+  RTCSecondsToTm(seconds, &t);
+  RTCAnchorUptime(seconds);
   ROM_HibernateCalendarSet(&t);
 }
+
+// inverse of RTCSetLocalSeconds(); false while the RTC is invalid (after a power cycle)
+bool RTCGetLocalSeconds(uint32_t *seconds)
+{
+  struct tm now;
+  if (!(HWREG(HIB_CAL1) & HIB_CAL1_VALID) || ROM_HibernateCalendarGet(&now) != 0)
+    return false;
+  *seconds = RTCTmToSeconds(&now);
+  return true;
+}
+
+// RTC seconds at boot; 0 until the RTC is valid. The tick runs off the PIOSC (+-4.5%), the
+// RTC off the 32.768 kHz crystal, so the uptime switches to the RTC as soon as it can.
+static uint32_t rtc_boot_s = 0;
+
+// seconds since boot; safe from ISRs and the fault handler (no blocking, RTC validity checked)
+uint32_t UptimeSeconds(void)
+{
+  uint32_t now;
+  if (rtc_boot_s != 0 && RTCGetLocalSeconds(&now))
+    return now - rtc_boot_s;
+  return xTaskGetTickCountFromISR() * portTICK_PERIOD_MS / 1000U;
+}
+
+// Call with the RTC's value at boot, or with its new value just before it is set, so the
+// uptime continues without a jump. An uptime read between this and the set is off by the
+// correction.
+void RTCAnchorUptime(uint32_t rtc_s)
+{
+  rtc_boot_s = rtc_s - UptimeSeconds();
+}
+
 int init_registers_clk(void)
 {
   // initialize the external I2C registers for the clocks and for the optical devices.
