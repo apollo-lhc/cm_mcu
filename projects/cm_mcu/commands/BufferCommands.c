@@ -91,16 +91,16 @@ BaseType_t errbuff_out(int argc, char **argv, char *m)
     else if (errcode == EBUF_RESTART) {
       have_ref = false; // never across a reboot
     }
-    else if (errcode == EBUF_TIME_REF && j + 3 < cap) {
+    else if (errcode == EBUF_TIME_REF && j + 2 < cap) {
       uint32_t s = EBUF_DATA(word);
       uint32_t b = 1;
-      for (; b <= 3 && EBUF_ERRCODE((*arrptr)[j + b]) == EBUF_CONTINUATION; ++b)
+      for (; b <= 2 && EBUF_ERRCODE((*arrptr)[j + b]) == EBUF_CONTINUATION; ++b)
         s = (s << 8) | EBUF_DATA((*arrptr)[j + b]);
-      if (b == 4) { // complete record; an interleaved one is ignored
+      if (b == 3) { // complete record; an interleaved one is ignored
         have_ref = true;
-        ref_s = s;
+        ref_s = EBUF_TIME_REF_EPOCH + s * 60U;
         ref_min = EBUF_ENTRY_TIMESTAMP(word);
-        consumed = 3;
+        consumed = 2;
       }
     }
     if (j < first + i || skip)

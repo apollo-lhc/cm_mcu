@@ -572,13 +572,16 @@ void errbuffer_power_fail_clear(void)
   errbuffer_put(EBUF_PWR_FAILURE_CLR, 0);
 }
 
-// absolute-time reference: 32-bit seconds MSB first, 8 bits here + 3 continuations
+// absolute-time reference: 24-bit minutes since EBUF_TIME_REF_EPOCH (to 2057) MSB first,
+// 8 bits here + 2 continuations. Nothing is logged for a time before the epoch.
 void errbuffer_time_ref(uint32_t seconds)
 {
-  errbuffer_put(EBUF_TIME_REF, (seconds >> 24) & 0xFFU);
-  errbuffer_put(EBUF_CONTINUATION, (seconds >> 16) & 0xFFU);
-  errbuffer_put(EBUF_CONTINUATION, (seconds >> 8) & 0xFFU);
-  errbuffer_put(EBUF_CONTINUATION, seconds & 0xFFU);
+  if (seconds < EBUF_TIME_REF_EPOCH)
+    return;
+  uint32_t minutes = (seconds - EBUF_TIME_REF_EPOCH) / 60U;
+  errbuffer_put(EBUF_TIME_REF, (minutes >> 16) & 0xFFU);
+  errbuffer_put(EBUF_CONTINUATION, (minutes >> 8) & 0xFFU);
+  errbuffer_put(EBUF_CONTINUATION, minutes & 0xFFU);
 }
 #endif // USE_ERROR_EPROM
 // These register locations are defined by the ARM Cortex-M4F

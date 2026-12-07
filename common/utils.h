@@ -79,7 +79,8 @@ uint64_t read_eeprom_multi(uint32_t addr);
 #define EBUF_PS_OFF_TIMEOUT    19
 #define EBUF_POWER_CONFIG_FAIL 20
 #define EBUF_MALLOC_FAIL       21
-#define EBUF_TIME_REF          22 // RTC local seconds: bits 31:24 here, 3 continuations follow
+#define EBUF_TIME_REF          22          // minutes since EBUF_TIME_REF_EPOCH: bits 23:16 here, 2 continuations follow
+#define EBUF_TIME_REF_EPOCH    1767225600U // 2026-01-01 00:00:00 local, in seconds since 1970
 
 // Restart Reasons, values of reset cause (RESC) register,
 // at 0x5c offset in TM4C1290NCPDT
@@ -138,7 +139,7 @@ void errbuffer_temp_high(uint8_t tm4c, uint8_t fpga, uint8_t ffly, uint8_t dcdc)
 void errbuffer_volt_high(uint8_t genfpga, uint8_t fpga1, uint8_t fpga2);
 void errbuffer_power_fail(uint16_t failmask);
 void errbuffer_power_fail_clear(void);
-void errbuffer_time_ref(uint32_t seconds); // EBUF_TIME_REF: local seconds since 1970
+void errbuffer_time_ref(uint32_t seconds); // EBUF_TIME_REF: local seconds since 1970, logged in minutes
 
 // timers used for FreeRTOS accounting
 void stopwatch_reset(void);

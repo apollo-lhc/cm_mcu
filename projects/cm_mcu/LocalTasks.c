@@ -752,6 +752,16 @@ bool RTCGetLocalSeconds(uint32_t *seconds)
   return true;
 }
 
+// true if the RTC is valid and within a minute of seconds: setting it then adds no error-log
+// time reference, since references are logged in minutes
+bool RTCChangeIsSmall(uint32_t seconds)
+{
+  uint32_t now;
+  if (!RTCGetLocalSeconds(&now))
+    return false;
+  return (seconds > now ? seconds - now : now - seconds) < 60U;
+}
+
 // RTC seconds at boot; 0 until the RTC is valid. The tick runs off the PIOSC (+-4.5%), the
 // RTC off the 32.768 kHz crystal, so the uptime switches to the RTC as soon as it can.
 static uint32_t rtc_boot_s = 0;

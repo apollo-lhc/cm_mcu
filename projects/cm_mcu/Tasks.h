@@ -357,6 +357,7 @@ void InitRTC(void);
 // seconds since 1970-01-01 of the local wall clock, >= 2000-01-01 (hardware limit)
 void RTCSetLocalSeconds(uint32_t seconds);
 bool RTCGetLocalSeconds(uint32_t *seconds); // false while the RTC is invalid
+bool RTCChangeIsSmall(uint32_t seconds);    // RTC valid and within 60 s of seconds
 struct tm;                                  // forward reference
 void RTCSecondsToTm(uint32_t seconds, struct tm *t);
 uint32_t RTCTmToSeconds(const struct tm *t);
