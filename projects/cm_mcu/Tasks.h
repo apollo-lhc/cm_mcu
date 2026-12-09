@@ -356,6 +356,13 @@ int load_all_clocks(void);
 void InitRTC(void);
 // seconds since 1970-01-01 of the local wall clock, >= 2000-01-01 (hardware limit)
 void RTCSetLocalSeconds(uint32_t seconds);
+bool RTCGetLocalSeconds(uint32_t *seconds); // false while the RTC is invalid
+bool RTCChangeIsSmall(uint32_t seconds);    // RTC valid and within 60 s of seconds
+struct tm;                                  // forward reference
+void RTCSecondsToTm(uint32_t seconds, struct tm *t);
+uint32_t RTCTmToSeconds(const struct tm *t);
+uint32_t UptimeSeconds(void);         // from the RTC once anchored, else the tick
+void RTCAnchorUptime(uint32_t rtc_s); // at boot, and just before every RTC set
 
 struct dev_i2c_addr_t; // forward reference
 bool snapdump(const struct dev_i2c_addr_t *add, uint8_t page, uint8_t snapshot[32]);

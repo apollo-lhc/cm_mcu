@@ -251,7 +251,12 @@ BaseType_t time_ctl(int argc, char **argv, char *m)
 
       copied += snprintf(m + copied, SCRATCH_SIZE - copied, "New time: %02d:%02d:%02d %02d/%02d/%d\r\n",
                          t.tm_hour, t.tm_min, t.tm_sec, t.tm_mon + 1, t.tm_mday, t.tm_year + 1900);
+      uint32_t secs = RTCTmToSeconds(&t);
+      bool small = RTCChangeIsSmall(secs);
+      RTCAnchorUptime(secs); // before the set, so the uptime does not jump
       ROM_HibernateCalendarSet(&t);
+      if (!small)
+        errbuffer_time_ref(secs);
     }
     else {
       copied += snprintf(m + copied, SCRATCH_SIZE - copied, "Usage: %s set HH:MM:SS MM/DD/YYYY\r\n", argv[0]);

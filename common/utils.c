@@ -176,6 +176,7 @@ static const char *ebuf_errstrings[] = {
     "Power Off - PG timeout",
     "Power Config failed",
     "Malloc failed",
+    "Time reference",
 };
 #define EBUF_N_ERRSTRINGS (sizeof(ebuf_errstrings) / sizeof(ebuf_errstrings[0]))
 
@@ -188,7 +189,7 @@ __attribute__((noinline)) int clamp_copied(int copied, size_t s)
 
 // put the error string into the provided buffer and return
 // the number of chars copied into the buffer.
-int errbuffer_get_messagestr(const uint32_t word, char *m, size_t s)
+int errbuffer_get_messagestr(const uint32_t word, const char *when, char *m, size_t s)
 {
   uint16_t errcode = EBUF_ERRCODE(word);
   uint16_t errdata = EBUF_DATA(word);
@@ -203,8 +204,10 @@ int errbuffer_get_messagestr(const uint32_t word, char *m, size_t s)
     return clamp_copied(
         snprintf(m, s, "\r\n\t%s %d (word %d)", " Invalid error code:", errcode, (int)word), s);
   }
-  int copied = clamp_copied(snprintf(m, s, "\r\n %02u %02u:%02u \t %x %s ", days, hours, minutes,
-                                     realcount, ebuf_errstrings[errcode]),
+  // blank first column, the width of "YYYY-MM-DD HH:MM", when there is no wall-clock time
+  int copied = clamp_copied(snprintf(m, s, "\r\n %16s  %02u %02u:%02u \t %x %s ",
+                                     when != NULL ? when : "", days, hours, minutes, realcount,
+                                     ebuf_errstrings[errcode]),
                             s);
   // append to m, keeping copied within [0, s] so the next call stays in bounds
 #define ERRBUF_APPEND(...) \
@@ -237,6 +240,7 @@ int errbuffer_get_messagestr(const uint32_t word, char *m, size_t s)
     case EBUF_CLKINIT_FAILURE:
     case EBUF_POWER_CONFIG_FAIL:
     case EBUF_MALLOC_FAIL:
+    case EBUF_TIME_REF:
       ERRBUF_APPEND(" ");
       break;
     default:
@@ -526,7 +530,9 @@ uint16_t errbuffer_continue(void)
 
 uint32_t errbuffer_entry(uint16_t errcode, uint16_t errdata)
 {
-  uint16_t eprmtime = xTaskGetTickCountFromISR() * portTICK_PERIOD_MS / 60000; // Time in minutes
+  // Minutes since boot. Not from the tick: it runs off the PIOSC (+-4.5% over temperature),
+  // which ran 0.6-1.5% fast against the RTC on two bench boards, 2026-12-02.
+  uint16_t eprmtime = UptimeSeconds() / 60;
   uint16_t count = ((ebuf->counter / 4) << (ERRCODE_OFFSET + ERRDATA_OFFSET)) & COUNTER_MASK;
   uint16_t code = (errcode << ERRDATA_OFFSET) & ERRCODE_MASK;
   uint16_t message = count | code | (errdata & ERRDATA_MASK);
@@ -564,6 +570,18 @@ void errbuffer_power_fail(uint16_t failmask)
 void errbuffer_power_fail_clear(void)
 {
   errbuffer_put(EBUF_PWR_FAILURE_CLR, 0);
+}
+
+// absolute-time reference: 24-bit minutes since EBUF_TIME_REF_EPOCH (to 2057) MSB first,
+// 8 bits here + 2 continuations. Nothing is logged for a time before the epoch.
+void errbuffer_time_ref(uint32_t seconds)
+{
+  if (seconds < EBUF_TIME_REF_EPOCH)
+    return;
+  uint32_t minutes = (seconds - EBUF_TIME_REF_EPOCH) / 60U;
+  errbuffer_put(EBUF_TIME_REF, (minutes >> 16) & 0xFFU);
+  errbuffer_put(EBUF_CONTINUATION, (minutes >> 8) & 0xFFU);
+  errbuffer_put(EBUF_CONTINUATION, minutes & 0xFFU);
 }
 #endif // USE_ERROR_EPROM
 // These register locations are defined by the ARM Cortex-M4F

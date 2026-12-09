@@ -32,6 +32,11 @@ void InitTask(void *parameters)
   // clear RESC register
   ROM_SysCtlResetCauseClear(r);
   errbuffer_put(EBUF_RESTART, restart_reason);
+  uint32_t rtc_s;
+  if (RTCGetLocalSeconds(&rtc_s)) { // RTC survives an MCU reset, not a power cycle
+    RTCAnchorUptime(rtc_s);
+    errbuffer_time_ref(rtc_s);
+  }
   log_info(LOG_SERVICE, "REC register=0x%08x\r\n", restart_reason);
 
   // get board information
