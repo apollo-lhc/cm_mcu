@@ -122,12 +122,21 @@ shifts with no named constants, across two revision branches (REV2, REV3).
 **Action:** Define the bit positions in a per-revision table (array of `{register, shift, mask}`)
 and iterate. Turns ~135 lines of fragile bit manipulation into a ~20-line loop.
 
-### 11. Power Supply Task Acknowledged Hacks — OPEN (one FIXME has since gone)
+### 11. Power Supply Task Acknowledged Hacks — OPEN (queue-drain TODO fixed, one FIXME has since gone)
 
 `PowerSupplyTask.c`:
 
 - `:158-164` — force both FPGAs enabled if neither detected (`// HACK` … `// end HACK`)
-- `:218` — `// TODO: what about > 1 message` on the `xQueueReceive` in the main loop
+- `:218` — **fixed** (2026-12-13): the `xQueueReceive` in the main loop now drains the queue
+  (`while` instead of `if`), so a backlog — e.g. messages queued during the 1 s delay in
+  `POWER_L6ON` — is applied in one pass instead of one message per 30 ms cycle, so a full queue
+  clears in one cycle rather than ~300 ms. The queue can still fill during the stall itself, so
+  ProgCom's zero-timeout sends can still return `MCU_REG_QUEUE_FULL` then. The handlers only set
+  or clear flags; queue order is preserved and the last message for each flag wins. A powerdown
+  request (`PS_OFF` or `PS_PROGCOM_OFF`) made while the supplies are on or ramping up is latched
+  in `powerdown_pending` until `POWER_ON` acts on it, so an off/on pair — in one backlog, or
+  released before ramp-up finished, which the old code also lost — gives one full ramp-down and
+  ramp-up, never a partial one. The latch clears on reaching `POWER_OFF` or `POWER_FAILURE`.
 - `:247` — `bool ignorefail = false; // HACK THIS NEEDS TO BE FIXED TODO FIXME`
 - `:395` — `case POWER_L3ON: { // FIXME allow this transition to fail on Rev2`
 

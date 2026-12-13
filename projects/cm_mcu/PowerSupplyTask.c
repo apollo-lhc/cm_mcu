@@ -144,6 +144,10 @@ void PowerSupplyTask(void *parameters)
   // independent powerdown request from ProgCom (MC page 0x7f); the CLI and
   // ProgCom interfaces may each alter only their own bit
   bool progcom_inhibit_request = false;
+  // set when a powerdown request (CLI or ProgCom) arrives while the supplies are
+  // on or ramping up; held until POWER_ON acts on it, so a request released
+  // before then still gives one full ramp-down and ramp-up, never a partial one
+  bool powerdown_pending = false;
 
   // masks to enable/check appropriate supplies
   uint16_t supply_ok_mask = PS_OKS_GEN_MASK;
@@ -204,14 +208,24 @@ void PowerSupplyTask(void *parameters)
   TickType_t xLastWakeTime = xTaskGetTickCount();
   // this loop never exits
   for (;;) {
-    // first check for message on the queue and collect all messages.
-    // non-blocking call.
+    // Drain all messages on the queue (non-blocking). A backlog can build up
+    // while this task is stalled elsewhere (e.g. the 1 s delay in POWER_L6ON);
+    // taking one message per cycle would take up to 10 cycles to clear it.
+    // The handlers below only set or clear flags; queue order is preserved and
+    // the last message for each flag wins. A powerdown request made while the
+    // supplies are up is also latched in powerdown_pending, so an off/on pair
+    // in one backlog still cycles the power instead of cancelling out.
     uint32_t message;
-    if (xQueueReceive(xPwrQueue, &message, 0)) { // TODO: what about > 1 message
+    // supplies on or on their way up: a powerdown request must reach POWER_ON
+    const bool supplies_up = (currentState != POWER_INIT && currentState != POWER_OFF &&
+                              currentState != POWER_DOWN && currentState != POWER_FAILURE);
+    while (xQueueReceive(xPwrQueue, &message, 0) == pdPASS) {
       log_debug(LOG_PWRCTL, "received message 0x%x (%s)\r\n", message, msgqueue_message_text[message]);
       switch (message) {
         case PS_OFF:
           cli_powerdown_request = true;
+          if (supplies_up)
+            powerdown_pending = true;
           break;
         case TEMP_ALARM:
           external_alarm = true;
@@ -228,6 +242,8 @@ void PowerSupplyTask(void *parameters)
           break;
         case PS_PROGCOM_OFF:
           progcom_inhibit_request = true;
+          if (supplies_up)
+            powerdown_pending = true;
           break;
         case PS_PROGCOM_ON:
           progcom_inhibit_request = false;
@@ -318,7 +334,8 @@ void PowerSupplyTask(void *parameters)
           disable_ps();
           nextState = POWER_FAILURE;
         }
-        else if (!blade_power_enable || cli_powerdown_request || progcom_inhibit_request) {
+        else if (!blade_power_enable || cli_powerdown_request || progcom_inhibit_request ||
+                 powerdown_pending) {
           log_info(LOG_PWRCTL, "power-down requested\r\n");
           nextState = POWER_DOWN;
         }
@@ -574,6 +591,8 @@ void PowerSupplyTask(void *parameters)
       if (led_msg != NULL)
         xQueueSendToBack(xLedQueue, led_msg, pdMS_TO_TICKS(10));
     }
+    if (nextState == POWER_OFF || nextState == POWER_FAILURE)
+      powerdown_pending = false; // supplies are off: any requested cycle has happened
     currentState = nextState;
 
     // Publish a new MC page 0x01 snapshot only when its contents change. A
